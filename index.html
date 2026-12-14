@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reparación Grúas Terex</title>
+<meta name="theme-color" content="#212121">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--o:#E8581C;--d:#212121;--bg:#f4f4f4;--card:#fff;--tx:#222;--mut:#777;--ok:#2e7d32;--cor:#c62828;--na:#757575;--pen:#bdbdbd;--fix:#1565c0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:15px}
+header{position:sticky;top:0;z-index:5;background:var(--d);color:#fff;padding:12px 14px calc(12px);display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{background:none;border:0;color:#fff;font-size:22px;padding:4px 8px}
+main{padding:12px;max-width:900px;margin:auto;padding-bottom:80px}
+.card{background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0002}
+.eq{cursor:pointer}
+.eq h2{margin:0 0 2px;font-size:18px}.eq small{color:var(--mut)}
+.bar{height:10px;background:#e0e0e0;border-radius:6px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--o)}
+.pct{font-weight:700;color:var(--o)}
+.cnt{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:3px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+.chip{border:1px solid #ccc;background:#fff;border-radius:16px;padding:6px 12px;font-size:13px;white-space:nowrap}
+.chip.on{background:var(--d);color:#fff;border-color:var(--d)}
+input[type=search],input[type=text],input[type=date],textarea{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;font-size:15px;font-family:inherit}
+.grp{background:#fff;border-radius:12px;margin-bottom:10px;box-shadow:0 1px 3px #0002;overflow:hidden}
+.gh{padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.gh b{flex:1}.gh .bar{width:70px;margin:0}
+.gh small{color:var(--mut);font-size:11px;display:block}
+.task{display:flex;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid #eee;cursor:pointer}
+.task:active{background:#fafafa}
+.task .d{flex:1;font-size:14px}.task .d small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
+.st{font-size:11px;font-weight:700;color:#fff;border-radius:6px;padding:3px 7px;white-space:nowrap}
+.s-{background:var(--pen)}.s-OK{background:var(--ok)}.s-COR{background:var(--cor)}.s-CORR{background:var(--fix)}.s-NA{background:var(--na)}
+.sheet{position:fixed;inset:0;background:#0007;z-index:20;display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet .in{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 4px;font-size:16px}
+.meta{font-size:12px;color:var(--mut);margin-bottom:10px}
+.opts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+.opt{border:2px solid #ddd;background:#fff;border-radius:10px;padding:10px 4px;font-size:13px;font-weight:600}
+.opt.on.OK{border-color:var(--ok);background:#e8f5e9}.opt.on.COR{border-color:var(--cor);background:#ffebee}.opt.on.NA{border-color:var(--na);background:#eee}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+.ph{display:flex;gap:10px;flex-wrap:wrap}
+.pbox{flex:1;min-width:130px}
+.pbox .img{width:100%;aspect-ratio:4/3;border:2px dashed #ccc;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px;background:#fafafa center/cover no-repeat;position:relative;text-align:center;padding:6px}
+.pbox .img.has{border-style:solid;border-color:#999;color:transparent}
+.btn{display:block;width:100%;border:0;border-radius:10px;padding:13px;font-size:15px;font-weight:700;margin-top:12px}
+.pri{background:var(--o);color:#fff}.sec{background:#eee;color:#333}.blue{background:var(--fix);color:#fff}
+.err{color:var(--cor);font-size:13px;margin-top:6px;min-height:16px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.log{font-size:13px;border-top:1px solid #eee;padding:8px 0;display:flex;gap:8px;align-items:center}
+.log img{width:48px;height:48px;object-fit:cover;border-radius:6px}
+.hide{display:none!important}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:30;opacity:0;transition:.3s}
+.toast.on{opacity:1}
+#sync{font-size:12px;white-space:nowrap;cursor:pointer;opacity:.9}
+#install{background:var(--o);color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <button id="back" class="hide" aria-label="Volver">←</button>
+  <h1 id="title">Reparación Grúas Terex</h1><span id="sync" title="Sincronizar"></span>
+  <button id="install" class="hide">Instalar</button>
+  <button id="menuBtn" aria-label="Menú">⋮</button>
+</header>
+<main id="main"></main>
+
+<div class="sheet" id="taskSheet"><div class="in" id="taskIn"></div></div>
+<div class="sheet" id="menuSheet"><div class="in">
+  <h3>Opciones</h3>
+  <label>Nombre del mecánico</label>
+  <input type="text" id="mecName" placeholder="Nombre y apellido">
+  <button class="btn sec" id="saveName">Guardar nombre</button>
+  <label>Enlace de la hoja (aplicación web de Apps Script)</label>
+  <input type="text" id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec">
+  <button class="btn sec" id="saveUrl">Guardar enlace y sincronizar</button>
+  <button class="btn sec" id="expCsv">Exportar avance a Excel (CSV)</button>
+  <button class="btn sec" id="expJson">Descargar respaldo completo (con fotos)</button>
+  <label>Cargar respaldo</label>
+  <input type="file" id="impJson" accept=".json,application/json">
+  <button class="btn sec" id="closeMenu">Cerrar</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script>
+// ---------- Almacenamiento (IndexedDB) ----------
+const DB_NAME='gruas_terex', STORE='reg';
+let db, REG={};
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'id'});r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>rej(r.error)})}
+function loadAll(){return new Promise(res=>{const t=db.transaction(STORE).objectStore(STORE).getAll();t.onsuccess=()=>{REG={};t.result.forEach(x=>REG[x.id]=x);res()}})}
+function put(rec){return new Promise((res,rej)=>{const t=db.transaction(STORE,'readwrite');t.objectStore(STORE).put(rec);t.oncomplete=()=>{REG[rec.id]=rec;res()};t.onerror=()=>rej(t.error)})}
+function del(id){return new Promise(res=>{const t=db.transaction(STORE,'readwrite');t.objectStore(STORE).delete(id);t.oncomplete=()=>{delete REG[id];res()}})}
+
+// ---------- Utilidades ----------
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>new Date().toLocaleDateString('en-CA');
+const fmtD=d=>d?d.split('-').reverse().join('/'):'';
+const LBL={'':'Pendiente',OK:'Todo bien',COR:'Por corregir',CORR:'Corregido',NA:'No aplica'};
+const isDone=r=>r&&!r.borrar&&(r.estado==='OK'||r.estado==='CORR'||r.estado==='NA');
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)}
+function api(){try{return localStorage.getItem('apiUrl')||API_URL}catch(e){return API_URL}}
+const src=v=>v&&!String(v).startsWith('data:')?`https://drive.google.com/thumbnail?id=${v}&sz=w800`:v;
+function mec(){try{return localStorage.getItem('mecanico')||''}catch(e){return ''}}
+function compress(file){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const M=1280;let w=img.width,h=img.height;if(w>M||h>M){const k=M/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.7))};img.onerror=rej;img.src=u})}
+
+// ---------- Cálculo de avance ----------
+function stats(tasks){let n=tasks.length,d=0,c={'':0,OK:0,COR:0,CORR:0,NA:0};tasks.forEach(t=>{const r=REG[t[0]];c[r&&r.estado||'']++;if(isDone(r))d++});return{n,d,p:n?d/n:0,c}}
+const allTasks=e=>e.grupos.flatMap(g=>g.t);
+const pct=x=>(x*100).toFixed(1)+'%';
+function counts(c){return `<div class="cnt"><span><i class="dot s-"></i>${c['']} pendientes</span><span><i class="dot s-OK"></i>${c.OK} bien</span><span><i class="dot s-COR"></i>${c.COR} por corregir</span><span><i class="dot s-CORR"></i>${c.CORR} corregidas</span><span><i class="dot s-NA"></i>${c.NA} no aplica</span></div>`}
+
+// ---------- Vistas ----------
+let VIEW={eq:null,f:'all',q:'',open:{},tab:'tareas'};
+function render(){VIEW.eq?renderEq():renderHome()}
+function renderHome(){
+  $('#back').classList.add('hide');$('#title').textContent='Reparación Grúas Terex';
+  let h=`<div class="card"><small>Mecánico: <b>${esc(mec())||'— (configure en ⋮)'}</b></small></div>`;
+  for(const k of ['10113119','10113298','10113118']){const e=DATA[k];const s=stats(allTasks(e));
+    h+=`<div class="card eq" data-eq="${k}"><h2>Grúa Terex ${e.modelo}</h2><small>Equipo ${e.equipo} · Serie ${e.serie} · ${s.n} tareas</small>
+    <div class="bar"><i style="width:${pct(s.p)}"></i></div><div><span class="pct">${pct(s.p)}</span> de avance (${s.d} de ${s.n})</div>${counts(s.c)}</div>`}
+  $('#main').innerHTML=h;
+  document.querySelectorAll('.eq').forEach(x=>x.onclick=()=>{VIEW={eq:x.dataset.eq,f:'all',q:'',open:{},tab:'tareas'};render();scrollTo(0,0)});
+}
+function renderEq(){
+  const e=DATA[VIEW.eq],all=allTasks(e),s=stats(all);
+  $('#back').classList.remove('hide');$('#title').textContent=`${e.modelo} · ${e.equipo}`;
+  let h=`<div class="card"><div class="bar"><i style="width:${pct(s.p)}"></i></div><div><span class="pct">${pct(s.p)}</span> de avance total (${s.d} de ${s.n})</div>${counts(s.c)}</div>
+  <div class="chips">${[['tareas','Tareas'],['bitacora','Bitácora diaria']].map(([k,l])=>`<button class="chip ${VIEW.tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('')}</div>`;
+  if(VIEW.tab==='bitacora'){$('#main').innerHTML=h+bitacora(e);bindTabs();return}
+  h+=`<input type="search" id="q" placeholder="Buscar tarea o componente…" value="${esc(VIEW.q)}">
+  <div class="chips" style="margin-top:8px">${[['all','Todas'],['','Pendientes'],['COR','Por corregir'],['done','Terminadas'],['NA','No aplica']].map(([k,l])=>`<button class="chip ${VIEW.f===k?'on':''}" data-f="${k}">${l}</button>`).join('')}</div><div id="groups"></div>`;
+  $('#main').innerHTML=h;bindTabs();
+  $('#q').oninput=ev=>{VIEW.q=ev.target.value;drawGroups()};
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{VIEW.f=b.dataset.f;renderEq()});
+  drawGroups();
+}
+function bindTabs(){document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{VIEW.tab=b.dataset.tab;renderEq()})}
+function match(t){const r=REG[t[0]],st=r&&r.estado||'';
+  if(VIEW.f==='done'&&!isDone(r))return false; if(VIEW.f!=='all'&&VIEW.f!=='done'&&st!==VIEW.f)return false;
+  if(VIEW.q){const q=VIEW.q.toLowerCase();return (t[1]+' '+t[2]).toLowerCase().includes(q)}return true}
+function drawGroups(){
+  const e=DATA[VIEW.eq],N=allTasks(e).length,filt=VIEW.f!=='all'||VIEW.q;let h='';
+  e.grupos.forEach((g,gi)=>{const s=stats(g.t),vis=g.t.filter(match);if(filt&&!vis.length)return;
+    const open=VIEW.open[gi]||filt;
+    h+=`<div class="grp"><div class="gh" data-g="${gi}"><div style="flex:1"><b>${esc(g.n)}</b><small>${s.d}/${s.n} tareas · peso ${pct(g.t.length/N)} del total</small></div><div class="bar"><i style="width:${pct(s.p)}"></i></div><span class="pct" style="min-width:52px;text-align:right">${pct(s.p)}</span></div>`;
+    if(open)vis.forEach(t=>{const r=REG[t[0]],st=r&&r.estado||'';
+      h+=`<div class="task" data-id="${t[0]}"><div class="d">${esc(t[1])}<small>${esc(t[2])} · ${esc(t[3])}${r&&r.fecha?' · '+fmtD(r.fecha):''}${r&&(r.foto||r.fotoDespues)?' · 📷':''}</small></div><span class="st s-${st}">${LBL[st]}</span></div>`});
+    h+='</div>'});
+  $('#groups').innerHTML=h||'<div class="card">Sin tareas con ese filtro.</div>';
+  document.querySelectorAll('.gh').forEach(x=>x.onclick=()=>{VIEW.open[x.dataset.g]=!VIEW.open[x.dataset.g];drawGroups()});
+  document.querySelectorAll('.task').forEach(x=>x.onclick=()=>openTask(x.dataset.id));
+}
+function bitacora(e){
+  const ids=new Set(allTasks(e).map(t=>t[0])),idx={};allTasks(e).forEach(t=>idx[t[0]]=t);
+  const regs=Object.values(REG).filter(r=>ids.has(r.id)&&!r.borrar&&r.estado).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||b.ts-a.ts);
+  if(!regs.length)return '<div class="card">Todavía no hay tareas registradas.</div>';
+  let h='',cur='';
+  regs.forEach(r=>{const fe=r.fechaCorr&&r.estado==='CORR'?r.fechaCorr:r.fecha;
+    if(fe!==cur){if(cur)h+='</div>';cur=fe;h+=`<div class="card"><b>${fmtD(fe)||'Sin fecha'}</b>`}
+    const t=idx[r.id];h+=`<div class="log" data-id="${r.id}">${(r.fotoDespues||r.foto)?`<img loading="lazy" src="${src(r.fotoDespues||r.foto)}">`:''}<div style="flex:1">${esc(t[1])}<br><small style="color:#777">${esc(t[2])} · ${esc(r.mecanico||'')}</small></div><span class="st s-${r.estado}">${LBL[r.estado]}</span></div>`});
+  return h+'</div>';
+}
+document.addEventListener('click',ev=>{const l=ev.target.closest('.log');if(l)openTask(l.dataset.id)});
+
+// ---------- Registro de una tarea ----------
+let CUR=null;
+function findTask(id){for(const e of Object.values(DATA))for(const g of e.grupos)for(const t of g.t)if(t[0]===id)return{e,g,t}}
+function openTask(id){
+  const {g,t}=findTask(id),r=(REG[id]&&!REG[id].borrar)?REG[id]:{};
+  CUR={id,estado:r.estado||'',foto:r.foto||'',fotoDespues:r.fotoDespues||'',obs:r.obs||'',fecha:r.fecha||today(),fechaCorr:r.fechaCorr||today(),mecanico:r.mecanico||mec()};
+  $('#taskIn').innerHTML=`<h3>${esc(t[1])}</h3><div class="meta">${esc(g.n)} · ${esc(t[2])} · Origen: ${esc(t[3])} · ${t[0]}</div>
+  <div class="opts">${['OK','COR','NA'].map(k=>`<button class="opt ${k}" data-o="${k}">${{OK:'✔ Todo bien',COR:'⚠ Requiere corrección',NA:'— No aplica'}[k]}</button>`).join('')}</div>
+  <div id="form"></div><div class="err" id="err"></div>
+  <button class="btn pri" id="save">Guardar</button>
+  ${r.estado?'<button class="btn sec" id="clear">Borrar registro (volver a pendiente)</button>':''}
+  <button class="btn sec" id="cancel">Cancelar</button>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{CUR.estado=(b.dataset.o==='COR'&&CUR.estado==='CORR')?'CORR':b.dataset.o;drawForm()});
+  $('#save').onclick=saveTask;$('#cancel').onclick=closeTask;
+  if($('#clear'))$('#clear').onclick=async()=>{if(confirm('¿Borrar el registro de esta tarea? Se pierden sus fotos.')){await put({id,borrar:true,estado:'',pend:true,ts:Date.now()});closeTask();toast('Registro borrado');sync()}};
+  drawForm();$('#taskSheet').classList.add('on');
+}
+function photoBox(key,label,hint){const v=CUR[key];return `<div class="pbox"><label>${label}</label><label class="img ${v?'has':''}" style="${v?`background-image:url('${src(v)}')`:''}">${hint}<input type="file" accept="image/*" capture="environment" data-k="${key}" hidden></label></div>`}
+function drawForm(){
+  const st=CUR.estado,base=st==='CORR'?'COR':st;
+  document.querySelectorAll('.opt').forEach(b=>b.classList.toggle('on',b.dataset.o===base));
+  let h='';
+  if(st){h+=`<div class="row"><div><label>Mecánico</label><input type="text" id="fMec" value="${esc(CUR.mecanico)}"></div><div><label>Fecha</label><input type="date" id="fFecha" value="${CUR.fecha}"></div></div>`}
+  if(st==='OK')h+=`<div class="ph">${photoBox('foto','Foto de la tarea (obligatoria)','📷 Tomar foto')}</div>`;
+  if(st==='COR'||st==='CORR'){
+    h+=`<div class="ph">${photoBox('foto','Foto del hallazgo (antes)','📷 Foto antes')}${photoBox('fotoDespues','Foto ya corregido (obligatoria para cerrar)','📷 Foto corregido')}</div>`;
+    h+=`<label>Fecha de corrección</label><input type="date" id="fFechaCorr" value="${CUR.fechaCorr}">`}
+  if(st){h+=`<label>${st==='NA'?'Motivo por el que no aplica':'Observaciones'}</label><textarea id="fObs" rows="2">${esc(CUR.obs)}</textarea>`}
+  if(st==='COR'||st==='CORR')h+=`<div class="meta" style="margin-top:8px">La tarea queda <b>Por corregir</b> hasta subir la foto de corregido; con esa foto pasa a <b>Corregido</b> y cuenta en el avance.</div>`;
+  $('#form').innerHTML=h;$('#err').textContent='';
+  document.querySelectorAll('#form input[type=file]').forEach(inp=>inp.onchange=async()=>{const f=inp.files[0];if(!f)return;try{keep();CUR[inp.dataset.k]=await compress(f);if(inp.dataset.k==='fotoDespues'&&(CUR.estado==='COR'))CUR.estado='CORR';drawForm()}catch(e){$('#err').textContent='No se pudo leer la foto.'}});
+}
+function keep(){if($('#fMec'))CUR.mecanico=$('#fMec').value.trim();if($('#fFecha'))CUR.fecha=$('#fFecha').value;if($('#fFechaCorr'))CUR.fechaCorr=$('#fFechaCorr').value;if($('#fObs'))CUR.obs=$('#fObs').value.trim()}
+async function saveTask(){
+  keep();const c=CUR,err=m=>$('#err').textContent=m;
+  if(!c.estado)return err('Seleccione: Todo bien, Requiere corrección o No aplica.');
+  if(!c.mecanico)return err('Escriba el nombre del mecánico.');
+  if(c.estado==='OK'&&!c.foto)return err('Si todo está bien, suba la foto de la tarea.');
+  if(c.estado==='CORR'&&!c.fotoDespues)return err('Suba la foto de cuando ya quedó corregido.');
+  if(c.estado==='COR'&&!c.foto&&!c.obs)return err('Suba la foto del hallazgo o describa la corrección a hacer.');
+  if(c.estado!=='COR'&&c.estado!=='CORR'){c.fotoDespues='';delete c.fechaCorr}
+  if(c.estado==='NA'){c.foto=''}
+  try{localStorage.setItem('mecanico',c.mecanico)}catch(e){}
+  try{await put({...c,pend:true,ts:Date.now()})}catch(e){return err('No se pudo guardar (memoria llena del teléfono).')}
+  closeTask();toast('Guardado ✔');sync();
+}
+function closeTask(){$('#taskSheet').classList.remove('on');CUR=null;render();status()}
+$('#taskSheet').onclick=e=>{if(e.target.id==='taskSheet')closeTask()};
+
+// ---------- Menú: nombre, exportar, respaldo ----------
+$('#menuBtn').onclick=()=>{$('#mecName').value=mec();$('#apiUrl').value=api();$('#menuSheet').classList.add('on')};
+$('#closeMenu').onclick=()=>$('#menuSheet').classList.remove('on');
+$('#menuSheet').onclick=e=>{if(e.target.id==='menuSheet')$('#menuSheet').classList.remove('on')};
+$('#saveName').onclick=()=>{try{localStorage.setItem('mecanico',$('#mecName').value.trim())}catch(e){}toast('Nombre guardado');render()};
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+$('#expCsv').onclick=()=>{
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=[['EQUIPO','MODELO','ID_TAREA','SISTEMA','DESCRIPCION_TAREA','COMPONENTE','ORIGEN_TAREA','ESTADO','FECHA','FECHA_CORRECCION','MECANICO','OBSERVACIONES','FOTO','FOTO_CORREGIDO','AVANCE_SISTEMA']];
+  for(const e of Object.values(DATA))e.grupos.forEach(g=>{const s=stats(g.t);g.t.forEach(t=>{const r=(REG[t[0]]&&!REG[t[0]].borrar)?REG[t[0]]:{};
+    rows.push([e.equipo,e.modelo,t[0],g.n,t[1],t[2],t[3],LBL[r.estado||''],fmtD(r.fecha),r.estado==='CORR'||r.estado==='COR'?fmtD(r.fechaCorr):'',r.mecanico||'',r.obs||'',r.foto?'SI':'NO',r.fotoDespues?'SI':'NO',pct(s.p)])})});
+  download(`avance_gruas_${today()}.csv`,new Blob(['﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}));
+};
+$('#expJson').onclick=()=>download(`respaldo_gruas_${today()}.json`,new Blob([JSON.stringify({app:'gruas_terex',v:1,fecha:today(),registros:Object.values(REG)})],{type:'application/json'}));
+$('#impJson').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;
+  try{const j=JSON.parse(await f.text());if(j.app!=='gruas_terex')throw 0;let n=0;
+    for(const r of j.registros){const cur=REG[r.id];if(!cur||(r.ts||0)>(cur.ts||0)){await put(r);n++}}
+    toast(`Respaldo cargado: ${n} tareas actualizadas`);render()}catch(e){toast('Archivo de respaldo no válido')}
+  ev.target.value=''};
+$('#saveUrl').onclick=()=>{try{localStorage.setItem('apiUrl',$('#apiUrl').value.trim())}catch(e){}$('#menuSheet').classList.remove('on');sync(true)};
+$('#back').onclick=()=>{VIEW.eq=null;render();scrollTo(0,0)};
+
+// ---------- Instalar como app ----------
+let deferred;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#install').classList.remove('hide')});
+$('#install').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('#install').classList.add('hide')};
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+
+// ---------- Sincronización con Google Sheets / Drive ----------
+let SYNCING=false,ERR='',LAST=0;
+function status(){const el=$('#sync');const p=Object.values(REG).filter(r=>r.pend).length;
+  if(!api())el.textContent='⚠ Sin hoja';else if(SYNCING)el.textContent='⟳ Sincronizando…';
+  else if(ERR)el.textContent=`⚠ Sin conexión${p?' · '+p+' por subir':''}`;else if(p)el.textContent=`⟳ ${p} por subir`;else el.textContent=LAST?'✓ En línea':'';}
+async function sync(manual){const url=api();
+  if(!url){status();if(manual)toast('Configure el enlace de la hoja en ⋮');return}
+  if(SYNCING)return;SYNCING=true;status();
+  try{
+    for(const r of Object.values(REG).filter(x=>x.pend)){
+      const res=await(await fetch(url,{method:'POST',body:JSON.stringify(r)})).json();
+      if(!res.ok)throw new Error(res.error||'error');
+      const now=REG[r.id];if(!now||now.ts!==r.ts)continue;
+      if(r.borrar){await del(r.id)}else{const n={...r,pend:false};if(res.foto)n.foto=res.foto;if(res.fotoDespues)n.fotoDespues=res.fotoDespues;await put(n)}
+    }
+    const j=await(await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now())).json();
+    if(!j.ok)throw new Error(j.error||'error');
+    const srv={};j.registros.forEach(x=>srv[x.id]=x);
+    for(const x of j.registros){const l=REG[x.id];if(!l||(!l.pend&&x.ts>=(l.ts||0)))await put({...x,pend:false})}
+    for(const l of Object.values(REG))if(!l.pend&&!srv[l.id])await del(l.id);
+    ERR='';LAST=Date.now();if(manual)toast('Sincronizado ✔');
+  }catch(e){ERR=String(e.message||e);if(manual)toast('No se pudo conectar con la hoja')}
+  SYNCING=false;status();
+  if(!CUR&&!$('#menuSheet').classList.contains('on')&&document.activeElement.id!=='q')render();
+}
+$('#sync').onclick=()=>sync(true);
+addEventListener('online',()=>sync());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+setInterval(()=>sync(),60000);
+
+openDB().then(loadAll).then(()=>{render();status();sync()}).catch(()=>{$('#main').innerHTML='<div class="card">Este navegador no permite guardar datos. Abra la app en Chrome o Safari.</div>'});
+</script>
+</body>
+</html>

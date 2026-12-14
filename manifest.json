@@ -1,0 +1,16 @@
+{
+  "name": "Reparación Grúas Terex",
+  "short_name": "Grúas Terex",
+  "description": "Seguimiento diario de tareas de reparación de grúas Terex RT780, RT775 y RT670",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f4f4",
+  "theme_color": "#212121",
+  "lang": "es",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
