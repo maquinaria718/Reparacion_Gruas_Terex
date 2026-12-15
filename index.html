@@ -210,7 +210,8 @@ textarea.inp{min-height:84px;resize:vertical}
 #instSheet ol{padding-left:20px;line-height:1.7;font-size:15px}
 #instSheet .url{background:#F0F0ED;border-radius:8px;padding:8px 10px;font-size:12px;word-break:break-all}
 #instSheet button{width:100%;margin-top:14px;background:var(--nv);color:#fff;border:0;border-radius:12px;padding:15px;font-weight:900;font-size:16px}
-#instSheet button.go{background:var(--or)}
+#instSheet button.go,#instSheet .go-a{background:var(--or)}
+#instSheet .go-a{display:block;text-align:center;color:#fff;text-decoration:none;border-radius:12px;padding:15px;font-weight:900;font-size:16px;margin-top:10px}
 .tabs{display:flex;background:var(--nv);position:sticky;top:58px;z-index:15;overflow-x:auto;scrollbar-width:none}
 .tabs button{flex:1;background:none;border:0;color:rgba(255,255,255,.7);font-weight:900;font-size:13px;padding:13px 8px;border-bottom:3px solid transparent;white-space:nowrap;letter-spacing:.3px}
 .tabs button.on{color:#fff;border-bottom-color:var(--or)}
@@ -404,7 +405,7 @@ function vHome(){header('Reparación tareas grúas','Temporada 2026-2027',false)
    <h2>${CH}REPARACIÓN <span class="o">MAQUINARIA</span></h2><p>Seguimiento diario de la reparación, tarea por tarea.</p></section>
    <div class="kpis"><div class="kpi"><b class="o">${pct(s.p)}</b><span>Avance general</span></div><div class="kpi"><b>${s.d}</b><span>Terminadas</span></div>
    <div class="kpi"><b>${s.c.COR}</b><span>Por corregir</span></div><div class="kpi"><b>${s.c['']}</b><span>Pendientes</span></div></div>
-   ${instalada()||YA_INST?'':`<div class="inst"><img src="icono-rmi5-192.png" alt=""><div><b>Instale la app en su teléfono</b><span>Una sola vez. Se actualiza sola.</span></div><button id="btnInst">Instalar</button></div>`}
+   ${instalada()||YA_INST?'':`<div class="inst"><img src="icono-rmi5-192.png" alt=""><div><b>${ANDROID&&!CHROME?'Ábrala en Chrome para instalar':'Instale la app en su teléfono'}</b><span>Una sola vez. Se actualiza sola.</span></div><button id="btnInst">${ANDROID&&!CHROME?'Chrome':'Instalar'}</button></div>`}
    <div class="sh"><h3>${CH}Equipos</h3></div>`;
   ORDER.forEach((k,i)=>{const e=DATA[k],st=stats(allT(e)),inf=REG['INF-'+k]||{};
     h+=`<div class="card eq" data-eq="${k}">${inf.imagen?`<div class="thumb" style="background-image:url('${src(inf.imagen)}')"></div>`:`<div class="num ${i%2?'n':''}">${i+1}</div>`}
@@ -693,10 +694,13 @@ async function exportXLSX(eqs){toast('Preparando Excel…');
 
 // ================= Instalar =================
 let DEFER=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;autoInst()});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(ANDROID&&!CHROME)return;DEFER=e;autoInst()});
 addEventListener('appinstalled',()=>{DEFER=null;YA_INST=true;try{localStorage.setItem('instalada','1')}catch(e){}$('#instSheet').classList.remove('on');toast('App instalada ✔');render();updInst()});
 const instalada=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true;
 let YA_INST=false;
+const UA=navigator.userAgent,ANDROID=/Android/i.test(UA);
+const CHROME=ANDROID&&/Chrome\/\d+/.test(UA)&&!/EdgA|EdgiOS|SamsungBrowser|OPR\/|Firefox|FxiOS|YaBrowser|UCBrowser|MiuiBrowser|HeyTap|; wv\)|FBAN|FBAV|Instagram|WhatsApp/i.test(UA);
+const CHROME_URL='intent://maquinaria718.github.io/Reparacion_Gruas_Terex/#Intent;scheme=https;package=com.android.chrome;end';
 async function checkInst(){try{if(navigator.getInstalledRelatedApps){const r=await navigator.getInstalledRelatedApps();YA_INST=r.length>0}}catch(e){}
   try{if(localStorage.getItem('instalada')==='1')YA_INST=true}catch(e){}updInst();if(cur().v==='home')render()}
 function updInst(){const hide=instalada()||YA_INST;$$('.inst-only').forEach(x=>x.classList.toggle('hide',hide))}
@@ -706,6 +710,7 @@ function autoInst(){if(instalada()||YA_INST||autoShown)return;try{if(sessionStor
 async function instalar(){
   if(instalada())return toast('La app ya está instalada en este teléfono');
   if(YA_INST){$('#instTxt').innerHTML=`<p>La app <b>ya está instalada</b> en este teléfono. No la instale otra vez: búsquela en su pantalla de inicio como <b>Reparación tareas grúas</b>. Las actualizaciones le llegan solas.</p>`;$('#instSheet').classList.add('on');return}
+  if(ANDROID&&!CHROME){$('#instTxt').innerHTML=`<p>Está abierta en <b>otro navegador</b>. Para que quede <b>una sola app</b>, se instala únicamente desde <b>Google Chrome</b>.</p><a class="go-a" href="${CHROME_URL}">Abrir en Chrome</a><p class="help">Ya en Chrome, toque <b>Instalar ahora</b>. Si la app ya está instalada, Chrome le ofrece abrirla.</p>`;$('#instSheet').classList.add('on');return}
   if(DEFER){$('#instTxt').innerHTML=`<p>Instálela una sola vez. Queda como app en su teléfono, siempre en línea y se actualiza sola.</p><button class="go" id="instGo">Instalar ahora</button>`;
     $('#instSheet').classList.add('on');$('#instGo').onclick=async()=>{$('#instSheet').classList.remove('on');DEFER.prompt();const r=await DEFER.userChoice;DEFER=null;if(r.outcome==='accepted')toast('Instalando…')};return}
   const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),
