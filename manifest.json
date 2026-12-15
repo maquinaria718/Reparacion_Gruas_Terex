@@ -2,7 +2,7 @@
   "name": "Reparación tareas grúas",
   "short_name": "Reparación tareas grúas",
   "description": "Seguimiento diario de la reparación de maquinaria industrial. Un solo equipo hacia la cima.",
-  "id": "./",
+  "id": "/Reparacion_Gruas_Terex/",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -23,5 +23,12 @@
       "type": "image/png",
       "purpose": "any"
     }
-  ]
+  ],
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://maquinaria718.github.io/Reparacion_Gruas_Terex/manifest.json"
+    }
+  ],
+  "prefer_related_applications": false
 }

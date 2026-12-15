@@ -404,7 +404,7 @@ function vHome(){header('Reparación tareas grúas','Temporada 2026-2027',false)
    <h2>${CH}REPARACIÓN <span class="o">MAQUINARIA</span></h2><p>Seguimiento diario de la reparación, tarea por tarea.</p></section>
    <div class="kpis"><div class="kpi"><b class="o">${pct(s.p)}</b><span>Avance general</span></div><div class="kpi"><b>${s.d}</b><span>Terminadas</span></div>
    <div class="kpi"><b>${s.c.COR}</b><span>Por corregir</span></div><div class="kpi"><b>${s.c['']}</b><span>Pendientes</span></div></div>
-   ${instalada()?'':`<div class="inst"><img src="icono-rmi5-192.png" alt=""><div><b>Instale la app en su teléfono</b><span>Una sola vez. Se actualiza sola.</span></div><button id="btnInst">Instalar</button></div>`}
+   ${instalada()||YA_INST?'':`<div class="inst"><img src="icono-rmi5-192.png" alt=""><div><b>Instale la app en su teléfono</b><span>Una sola vez. Se actualiza sola.</span></div><button id="btnInst">Instalar</button></div>`}
    <div class="sh"><h3>${CH}Equipos</h3></div>`;
   ORDER.forEach((k,i)=>{const e=DATA[k],st=stats(allT(e)),inf=REG['INF-'+k]||{};
     h+=`<div class="card eq" data-eq="${k}">${inf.imagen?`<div class="thumb" style="background-image:url('${src(inf.imagen)}')"></div>`:`<div class="num ${i%2?'n':''}">${i+1}</div>`}
@@ -694,14 +694,18 @@ async function exportXLSX(eqs){toast('Preparando Excel…');
 // ================= Instalar =================
 let DEFER=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;autoInst()});
-addEventListener('appinstalled',()=>{DEFER=null;$('#instSheet').classList.remove('on');toast('App instalada ✔');render();updInst()});
+addEventListener('appinstalled',()=>{DEFER=null;YA_INST=true;try{localStorage.setItem('instalada','1')}catch(e){}$('#instSheet').classList.remove('on');toast('App instalada ✔');render();updInst()});
 const instalada=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true;
-function updInst(){$$('.inst-only').forEach(x=>x.classList.toggle('hide',instalada()))}
+let YA_INST=false;
+async function checkInst(){try{if(navigator.getInstalledRelatedApps){const r=await navigator.getInstalledRelatedApps();YA_INST=r.length>0}}catch(e){}
+  try{if(localStorage.getItem('instalada')==='1')YA_INST=true}catch(e){}updInst();if(cur().v==='home')render()}
+function updInst(){const hide=instalada()||YA_INST;$$('.inst-only').forEach(x=>x.classList.toggle('hide',hide))}
 let autoShown=false;
-function autoInst(){if(instalada()||autoShown)return;try{if(sessionStorage.getItem('instVista'))return;sessionStorage.setItem('instVista','1')}catch(e){}
+function autoInst(){if(instalada()||YA_INST||autoShown)return;try{if(sessionStorage.getItem('instVista'))return;sessionStorage.setItem('instVista','1')}catch(e){}
   autoShown=true;setTimeout(()=>{if(!instalada()&&!FORM)instalar()},1800)}
 async function instalar(){
   if(instalada())return toast('La app ya está instalada en este teléfono');
+  if(YA_INST){$('#instTxt').innerHTML=`<p>La app <b>ya está instalada</b> en este teléfono. No la instale otra vez: búsquela en su pantalla de inicio como <b>Reparación tareas grúas</b>. Las actualizaciones le llegan solas.</p>`;$('#instSheet').classList.add('on');return}
   if(DEFER){$('#instTxt').innerHTML=`<p>Instálela una sola vez. Queda como app en su teléfono, siempre en línea y se actualiza sola.</p><button class="go" id="instGo">Instalar ahora</button>`;
     $('#instSheet').classList.add('on');$('#instGo').onclick=async()=>{$('#instSheet').classList.remove('on');DEFER.prompt();const r=await DEFER.userChoice;DEFER=null;if(r.outcome==='accepted')toast('Instalando…')};return}
   const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),
@@ -721,7 +725,7 @@ if('serviceWorker' in navigator){let reloaded=false;
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const up=()=>reg.update().catch(()=>{});setInterval(up,5*60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up()})}).catch(()=>{}))}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
-updInst();setTimeout(()=>{if(!instalada()&&!DEFER)autoInst()},6000);
+checkInst();updInst();setTimeout(()=>{if(!instalada()&&!DEFER)autoInst()},6000);
 (async()=>{const t0=Date.now();
   try{await openDB();await loadAll();render();status();await Promise.race([sync(),new Promise(r=>setTimeout(r,6000))])}
   catch(e){$('#main').innerHTML='<div class="empty">Este navegador no permite guardar datos. Abra la app en Chrome o Safari.</div>'}
