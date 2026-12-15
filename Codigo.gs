@@ -8,7 +8,8 @@ const HOJA_ID = '1bQvZoX_ECydSuj6PXG0azZYAJpQcEhCCUsThMlAq-7c'; // hoja Seguimie
 const HOJA = 'TAREAS';
 const HIST = 'HISTORIAL';
 const INF = 'INFORMES';
-const INF_COLS = ['ID','EQUIPO','MODELO','IMAGEN_MAQUINARIA','HOROMETRO','ESTATUS_INFORME','TIPO_INSPECCION','FECHA_INSPECCION','FICHA_TECNICO_CCAM','TECNICO_CCAM','ACTUALIZADO','TS'];
+const INF_COLS = ['ID','EQUIPO','MODELO','IMAGEN_MAQUINARIA','HOROMETRO','ESTATUS_EQUIPO','TIPO','FECHA_INICIO_REPARACION','FECHA_FIN_REPARACION','','ACTUALIZADO','TS'];
+const TEC = 'TECNICOS';
 const CARPETA = 'Reparación maquinaria industrial';      // carpeta principal en Mi unidad
 const CARPETA_ID = '1MOOwdZWRo4tqAm3n7XXfQTsn6JEbGhv4';   // id de esa carpeta (si se borra, se busca por nombre)
 const TIPO_DEFECTO = 'Grúas Terex';                        // tipo de equipo si la fila no indica otro
@@ -72,9 +73,10 @@ function doGet() {
   for (let i = 1; i < iv.length; i++) {
     const r = iv[i]; if (!r[0]) continue;
     informes.push({ id: r[0], equipo: r[1], modelo: r[2], imagen: idDe_(r[3]), horometro: r[4], estatus: r[5], tipo: r[6],
-      fechaInsp: iso_(r[7]), fichaCCAM: r[8], tecnicoCCAM: r[9], ts: Number(String(r[11]).replace(/\D/g, '')) || 0 });
+      fechaIni: iso_(r[7]), fechaFinRep: iso_(r[8]), ts: Number(String(r[11]).replace(/\D/g, '')) || 0 });
   }
-  return json_({ ok: true, tareas: tareas, registros: out, informes: informes, hora: Date.now() });
+  const tecnicos = hojaTec_().getRange('A2:A').getDisplayValues().map(x => String(x[0]).trim()).filter(String);
+  return json_({ ok: true, tareas: tareas, tecnicos: tecnicos, registros: out, informes: informes, hora: Date.now() });
 }
 
 function doPost(e) {
@@ -139,6 +141,23 @@ function hojaInf_() {
   }
   return sh;
 }
+function hojaTec_() {
+  const ss = SpreadsheetApp.openById(HOJA_ID);
+  let sh = ss.getSheetByName(TEC);
+  if (!sh) {
+    sh = ss.insertSheet(TEC);
+    sh.getRange('A1').setValue('TECNICO').setFontWeight('bold').setFontColor('#ffffff').setBackground('#212121');
+    sh.getRange('C1').setValue('Escriba un técnico por fila en la columna A. La app los muestra en la lista.');
+    sh.setColumnWidth(1, 260); sh.setFrozenRows(1);
+  }
+  return sh;
+}
+/** Ejecutar una vez: crea TECNICOS y renombra columnas de INFORMES. */
+function actualizarHoja2() {
+  hojaTec_();
+  const sh = hojaInf_();
+  sh.getRange(1, 1, 1, INF_COLS.length).setValues([INF_COLS]).setFontWeight('bold').setFontColor('#ffffff').setBackground('#212121');
+}
 function guardarInforme_(d) {
   const sh = hojaInf_();
   const ids = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(x => String(x[0])) : [];
@@ -151,7 +170,7 @@ function guardarInforme_(d) {
   info[16] = TIPO_DEFECTO;
   const img = subir_(d.imagen, info, 'maquinaria');
   sh.getRange(fila, 1, 1, 12).setValues([[d.id, String(d.equipo || ''), d.modelo || '', url_(img), String(d.horometro || ''), d.estatus || '',
-    d.tipo || 'Reparación', dmy_(d.fechaInsp), String(d.fichaCCAM || ''), d.tecnicoCCAM || '',
+    d.tipo || 'Reparación', dmy_(d.fechaIni), dmy_(d.fechaFinRep), '',
     Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm'), String(ts)]]);
   return { ok: true, imagen: img };
 }
