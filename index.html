@@ -413,7 +413,7 @@ function vHome(){header('Reparación tareas grúas','Temporada 2026-2027',false)
     <div class="pc"><b>${pct(st.p)}</b><small>${estatusOf(inf)}</small></div></div>`});
   $('#main').innerHTML=h+foot();
   $$('.eq').forEach(d=>d.onclick=()=>go({v:'inf',eq:d.dataset.eq}));
-  if($('#btnInst'))$('#btnInst').onclick=instalar;
+  if($('#btnInst'))$('#btnInst').onclick=()=>{if(ANDROID&&!CHROME&&!instalada())location.href=CHROME_URL;else instalar()};
 }
 
 // ================= Equipo: 3 pestañas =================
@@ -731,7 +731,7 @@ if('serviceWorker' in navigator){let reloaded=false;
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const up=()=>reg.update().catch(()=>{});setInterval(up,5*60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up()})}).catch(()=>{}))}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
-checkInst();updInst();setTimeout(autoInst,400);
+checkInst();updInst();if(ANDROID&&!CHROME&&!instalada()){try{if(!sessionStorage.getItem('aChrome')){sessionStorage.setItem('aChrome','1');location.href=CHROME_URL}}catch(e){}}setTimeout(autoInst,400);
 (async()=>{const t0=Date.now();
   try{await openDB();await loadAll();render();status();await Promise.race([sync(),new Promise(r=>setTimeout(r,6000))])}
   catch(e){$('#main').innerHTML='<div class="empty">Este navegador no permite guardar datos. Abra la app en Chrome o Safari.</div>'}
