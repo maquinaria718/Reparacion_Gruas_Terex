@@ -1,5 +1,5 @@
-const CACHE='gruas-terex-v10';
-const FILES=['./','./index.html','./config.js','./data.js','./manifest.json','./icono-rmi-192.png','./icono-rmi-512.png',
+const CACHE='gruas-terex-v11';
+const FILES=['./','./index.html','./config.js','./data.js','./manifest.json','./icono-rmi2-192.png','./icono-rmi2-512.png',
  './fonts/lato-400.woff2','./fonts/lato-700.woff2','./fonts/lato-900.woff2',
  './img/cima.jpg','./img/atardecer.jpg','./img/cumbre.jpg','./img/logo.png','./img/logo-blanco.png','./img/ruta.png','./img/estrella.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});
