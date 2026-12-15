@@ -187,6 +187,16 @@ textarea.inp{min-height:84px;resize:vertical}
 .photo .act button:first-child{border-right:1px solid #EEEEEA;color:var(--or)}
 .photo .act svg{width:20px;height:20px}
 .help{font-size:12.5px;color:var(--mut);margin-top:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rev{display:flex;align-items:center;gap:12px;padding:12px;border:1.5px solid var(--ln);border-radius:12px;margin-bottom:8px;cursor:pointer}
+.rev.on{border-color:var(--ok);background:#F1F8F4}
+.rev input{display:none}
+.rev .bx{width:26px;height:26px;border-radius:7px;border:2px solid #B9C0C4;flex:none;display:flex;align-items:center;justify-content:center}
+.rev.on .bx{background:var(--ok);border-color:var(--ok)}
+.rev.on .bx:after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.rev .tx{display:flex;flex-direction:column}.rev .tx b{font-size:15px}.rev .tx small{font-size:12px;color:var(--mut);margin-top:2px}
+.rv{display:flex;gap:4px;margin-top:5px}.rv span{font-size:10px;font-weight:900;padding:2px 6px;border-radius:3px;background:#EEF0F1;color:#9AA3A8;letter-spacing:.3px}
+.rv span.on{background:#E3F1E9;color:var(--ok)}
 .err{background:#FFE9DC;color:#B4470A;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700;margin:0 14px 12px}
 .err:empty{display:none}
 .del{display:block;margin:6px auto 20px;background:none;border:0;color:#B4470A;font-weight:700;font-size:14px}
@@ -287,8 +297,20 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>new Date().toLocaleDateString('en-CA');
 const fmtD=d=>d?d.split('-').reverse().join('/'):'';
-const ORDER=['10113119','10113298','10113118'];
+const META={};for(const [k,e] of Object.entries(DATA))META[k]={modelo:e.modelo,serie:e.serie};
+let ORDER=['10113119','10113298','10113118'];
+function buildData(rows){const D={},O=[];
+  rows.forEach(r=>{const [id,eq,mod,sis,desc,comp,orig,tipo]=r;const k=String(eq);
+    if(!D[k]){D[k]={equipo:k,modelo:mod||(META[k]||{}).modelo||'',serie:(META[k]||{}).serie||'',tipo:tipo||'',grupos:[]};O.push(k)}
+    const gs=D[k].grupos;let g=gs.find(x=>x.n===sis);if(!g){g={n:sis,t:[]};gs.push(g)}
+    g.t.push([id,desc,comp,orig])});
+  return {D,O}}
+function applyTareas(rows){if(!rows||!rows.length)return false;const {D,O}=buildData(rows);
+  const sig=JSON.stringify(rows).length+':'+rows.length;const changed=sig!==window._sig;window._sig=sig;
+  for(const k in DATA)delete DATA[k];Object.assign(DATA,D);ORDER=O;return changed}
+try{const c=JSON.parse(localStorage.getItem('tareas')||'null');if(c)applyTareas(c)}catch(e){}
 const LBL={'':'Pendiente',OK:'Todo bien',COR:'Por corregir',CORR:'Corregido',NA:'No aplica'};
+const REVS=[['revTaller','Supervisor de taller'],['revOper','Supervisor de operación'],['revCCAM','CCAM']];
 const GROUPS=[['all','Todas'],['','Pendientes'],['COR','Por corregir'],['CORR','Corregidas'],['OK','Todo bien'],['NA','No aplica']];
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}};
 const api=()=>ls('apiUrl')||API_URL;
@@ -299,9 +321,11 @@ const stOf=id=>{const r=REG[id];return r&&!r.borrar&&r.estado||''};
 const pct=x=>Math.round(x*1000)/10+'%';
 const allT=e=>e.grupos.flatMap(g=>g.t.map(t=>({t,g:g.n})));
 const gT=g=>g.t.map(t=>({t}));
+const revDots=r=>`<div class="rv">${REVS.map(([k,l])=>`<span class="${r[k]?'on':''}" title="${l}">${l==='CCAM'?'CCAM':l.split(' ').pop()==='taller'?'Taller':'Operación'}</span>`).join('')}</div>`;
 function stats(list){let d=0;const c={'':0,OK:0,COR:0,CORR:0,NA:0};list.forEach(x=>{const s=stOf(x.t[0]);c[s]++;if(isDone(REG[x.t[0]]))d++});c.all=list.length;return{n:list.length,d,p:list.length?d/list.length:0,c}}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2400)}
 const CH='<span class="chev">»</span>';
+const nombreEq=e=>`${/gr[uú]a/i.test(e.tipo||'Grúas')?'Grúa Terex ':''}${e.modelo}${e.serie?' · Serie '+e.serie:''}`;
 const IC={
  menu:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h12v2H3z"/></svg>',
  back:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg>',
@@ -319,19 +343,20 @@ let NAV=[{v:'home'}];const cur=()=>NAV[NAV.length-1];
 function go(v){NAV.push(v);render();scrollTo(0,0)}
 function back(){if(NAV.length>1){NAV.pop();FORM=null;render();scrollTo(0,0)}}
 function header(title,sub,canBack){$('#title').innerHTML=esc(title)+(sub?`<small>${esc(sub)}</small>`:'');$('#navBtn').innerHTML=canBack?IC.back:IC.menu;$('#navBtn').onclick=canBack?back:openDrawer}
-function render(){$('#bbar').classList.add('hide');const v=cur();({home:vHome,inf:vEquipo,list:vList,task:vTask,infEdit:vInfEdit,bit:vBit})[v.v](v)}
+function render(){$('#bbar').classList.add('hide');let v=cur();
+  if(v.eq&&!DATA[v.eq]||v.id&&!findTask(v.id)){NAV=[{v:'home'}];FORM=null;v=cur()}({home:vHome,inf:vEquipo,list:vList,task:vTask,infEdit:vInfEdit,bit:vBit})[v.v](v)}
 
 // ================= Inicio: flota =================
 function vHome(){header('Tareas de Reparación','Temporada 2026-2027',false);
   const all=ORDER.flatMap(k=>allT(DATA[k])),s=stats(all);
   let h=`<section class="hero" style="background-image:url(img/cima.jpg)"><div class="k">Maquinaria industrial</div>
-   <h2>${CH}REPARACIÓN <span class="o">GRÚAS TEREX</span></h2><p>Seguimiento diario de la reparación, tarea por tarea.</p></section>
+   <h2>${CH}REPARACIÓN <span class="o">MAQUINARIA</span></h2><p>Seguimiento diario de la reparación, tarea por tarea.</p></section>
    <div class="kpis"><div class="kpi"><b class="o">${pct(s.p)}</b><span>Avance general</span></div><div class="kpi"><b>${s.d}</b><span>Terminadas</span></div>
    <div class="kpi"><b>${s.c.COR}</b><span>Por corregir</span></div><div class="kpi"><b>${s.c['']}</b><span>Pendientes</span></div></div>
    <div class="sh"><h3>${CH}Equipos</h3></div>`;
   ORDER.forEach((k,i)=>{const e=DATA[k],st=stats(allT(e)),inf=REG['INF-'+k]||{};
     h+=`<div class="card eq" data-eq="${k}">${inf.imagen?`<div class="thumb" style="background-image:url('${src(inf.imagen)}')"></div>`:`<div class="num ${i%2?'n':''}">${i+1}</div>`}
-    <div class="tx"><div class="t1">${e.equipo}</div><div class="t2">Grúa Terex ${e.modelo} · Serie ${e.serie}</div><div class="bar"><i style="width:${pct(st.p)}"></i></div></div>
+    <div class="tx"><div class="t1">${e.equipo}</div><div class="t2">${esc(nombreEq(e))}</div><div class="bar"><i style="width:${pct(st.p)}"></i></div></div>
     <div class="pc"><b>${pct(st.p)}</b><small>${esc(inf.estatus||'En proceso')}</small></div></div>`});
   $('#main').innerHTML=h+foot();
   $$('.eq').forEach(d=>d.onclick=()=>go({v:'inf',eq:d.dataset.eq}));
@@ -339,12 +364,12 @@ function vHome(){header('Tareas de Reparación','Temporada 2026-2027',false);
 
 // ================= Equipo: ruta a la cima =================
 function vEquipo({eq}){const e=DATA[eq],inf=REG['INF-'+eq]||{},all=allT(e),s=stats(all);
-  header(`${e.equipo}`,`Grúa Terex ${e.modelo}`,true);
+  header(`${e.equipo}`,nombreEq(e),true);
   const falt=e.grupos.filter(g=>stats(gT(g)).p<1);
   const top=Math.max(4,Math.min(96,100-s.p*100));
   let h=`<section class="hero" style="background-image:url('${inf.imagen?src(inf.imagen):'img/atardecer.jpg'}')">
     <button class="edit" id="editInf">${IC.pen} Ficha</button>
-    <div class="k">Grúa Terex ${e.modelo} · Serie ${e.serie}</div><h2>${CH}${e.equipo}</h2><p>${esc(inf.estatus||'EN PROCESO')} · ${esc(inf.tipo||'Reparación')}</p></section>
+    <div class="k">${esc(nombreEq(e))}</div><h2>${CH}${e.equipo}</h2><p>${esc(inf.estatus||'EN PROCESO')} · ${esc(inf.tipo||'Reparación')}</p></section>
    <div class="kpis"><div class="kpi"><b class="o">${pct(s.p)}</b><span>Avance</span></div><div class="kpi"><b>${s.c['']}</b><span>Pendientes</span></div>
     <div class="kpi"><b>${s.c.COR}</b><span>Por corregir</span></div><div class="kpi"><b>${s.c.CORR}</b><span>Corregidas</span></div></div>
    <div class="sh"><h3>${CH}Ruta a la cima</h3></div>
@@ -356,12 +381,15 @@ function vEquipo({eq}){const e=DATA[eq],inf=REG['INF-'+eq]||{},all=allT(e),s=sta
    ${falt.length?`<div class="falta"><b>${CH}SISTEMAS QUE FALTAN POR EVALUAR (${falt.length})</b>${falt.map(g=>`<span>${esc(g.n)}</span>`).join('')}</div>`:`<div class="falta"><b>${CH}CIMA ALCANZADA</b>Todos los sistemas evaluados.</div>`}
    <div class="sh"><h3>${CH}Estado de tareas</h3><button id="viewAll">Ver todas (${s.n})</button></div>
    <div class="estado">${[['','Pendientes'],['COR','Por corregir'],['CORR','Corregidas'],['OK','Todo bien'],['NA','No aplica'],['all','Todas']].map(([k,l])=>`<button class="est ${k||'P'} ${k}" data-f="${k}"><b>${s.c[k]}</b><span>${l}</span></button>`).join('')}</div>
+   <div class="sh"><h3>${CH}Revisiones</h3></div>
+   <div class="card">${REVS.map(([k,l],i)=>{const hechas=all.filter(x=>stOf(x.t[0])),rv=hechas.filter(x=>REG[x.t[0]][k]).length,p=hechas.length?rv/hechas.length:0;
+     return `<div class="step" style="cursor:default"><span class="num ${i===1?'n':''}">${i+1}</span><div class="tx"><div class="t1">${l}</div><div class="t2">${rv} de ${hechas.length} tareas trabajadas</div><div class="bar"><i style="width:${pct(p)}"></i></div></div><span class="p">${pct(p)}</span></div>`}).join('')}</div>
    <div class="sh"><h3>${CH}Avance por sistema</h3></div>
    <div class="card">${e.grupos.map((g,i)=>{const gs=stats(gT(g)),done=gs.p>=1;return `<div class="step" data-g="${i}"><span class="num ${done?'f':(i%2?'n':'')}">${i+1}</span>
      <div class="tx"><div class="t1">${esc(g.n)}</div><div class="t2">${gs.d} de ${gs.n} tareas${gs.c.COR?` · ${gs.c.COR} por corregir`:''}</div><div class="bar"><i style="width:${pct(gs.p)}"></i></div></div>
      <span class="p ${done?'ok':''}">${pct(gs.p)}</span>${IC.arrow}</div>`}).join('')}</div>
    <div class="sh"><h3>${CH}Ficha del equipo</h3><button id="editInf2">Editar</button></div>
-   <div class="card ficha">${[['Elemento específico',e.equipo],['Horómetro',inf.horometro],['Estatus informe',inf.estatus||'EN PROCESO'],['Tipo inspección',inf.tipo||'Reparación'],['Fecha inspección',fmtD(inf.fechaInsp)],['Ficha técnico CCAM',inf.fichaCCAM],['Técnico CCAM',inf.tecnicoCCAM],['Serie',e.serie]].map(([l,v])=>`<div><small>${l}</small><span>${esc(v)||'—'}</span></div>`).join('')}</div>
+   <div class="card ficha">${[['Elemento específico',e.equipo],['Horómetro',inf.horometro],['Estatus informe',inf.estatus||'EN PROCESO'],['Tipo inspección',inf.tipo||'Reparación'],['Fecha inspección',fmtD(inf.fechaInsp)],['Modelo',e.modelo],['Serie',e.serie||'—']].map(([l,v])=>`<div><small>${l}</small><span>${esc(v)||'—'}</span></div>`).join('')}</div>
    <div class="card"><div class="step" id="bit"><span class="num nf">✓</span><div class="tx"><div class="t1">Bitácora diaria</div><div class="t2">Lo trabajado día a día, con fotos</div></div>${IC.arrow}</div></div>`;
   $('#main').innerHTML=h+foot();
   $('#editInf').onclick=$('#editInf2').onclick=()=>go({v:'infEdit',eq});
@@ -375,14 +403,14 @@ function vEquipo({eq}){const e=DATA[eq],inf=REG['INF-'+eq]||{},all=allT(e),s=sta
 function vList(v){const e=DATA[v.eq];
   const title=v.g!=null?e.grupos[v.g].n:'Tareas';
   const vis=x=>(v.f==='all'||stOf(x.t[0])===v.f)&&(!v.q||(x.t[1]+' '+x.t[2]+' '+x.g).toLowerCase().includes(v.q.toLowerCase()));
-  header(title,`${e.equipo} · Grúa Terex ${e.modelo}`,true);
+  header(title,`${e.equipo} · ${e.modelo}`,true);
   $('#main').innerHTML=`<div class="search">${IC.search}<input type="search" id="q" placeholder="Buscar tarea o componente" value="${esc(v.q||'')}"></div>
    <div class="filt">${GROUPS.map(([k,l])=>`<button data-k="${k}" class="${v.f===k?'on':''}">${l}</button>`).join('')}</div><div id="rows"></div>`;
   const draw=()=>{let h='';
     e.grupos.forEach((g,gi)=>{if(v.g!=null&&gi!==v.g)return;const rows=g.t.map(t=>({t,g:g.n})).filter(vis);if(!rows.length)return;const gs=stats(gT(g));
       h+=`<div class="gh"><b>${esc(g.n)}</b><span>${gs.d}/${gs.n}</span><em>${pct(gs.p)}</em></div>`;
       rows.forEach(({t})=>{const r=REG[t[0]],st=stOf(t[0]),ph=st&&(r.fotoDespues||r.foto);
-        h+=`<div class="tr" data-id="${t[0]}"><span class="dot c-${st}"></span><div class="tx"><div class="d">${esc(t[1])}</div><div class="s">${esc(t[2])} · ${esc(t[3])}${st&&r.fecha?' · '+fmtD(r.fecha):''}</div></div>${ph?`<div class="ph" style="background-image:url('${src(ph)}')"></div>`:''}<span class="tag t-${st}">${LBL[st]}</span></div>`})});
+        h+=`<div class="tr" data-id="${t[0]}"><span class="dot c-${st}"></span><div class="tx"><div class="d">${esc(t[1])}</div><div class="s">${esc(t[2])} · ${esc(t[3])}${st&&r.fecha?' · '+fmtD(r.fecha)+(r.fechaFin&&r.fechaFin!==r.fecha?' – '+fmtD(r.fechaFin):''):''}</div>${st?revDots(r):''}</div>${ph?`<div class="ph" style="background-image:url('${src(ph)}')"></div>`:''}<span class="tag t-${st}">${LBL[st]}</span></div>`})});
     $('#rows').innerHTML=h||'<div class="empty">No hay tareas con este filtro.</div>';
     $$('.tr').forEach(r=>r.onclick=()=>go({v:'task',eq:v.eq,id:r.dataset.id}))};
   $('#q').oninput=ev=>{v.q=ev.target.value;draw()};
@@ -395,7 +423,7 @@ let FORM=null;
 function findTask(id){for(const e of Object.values(DATA))for(const g of e.grupos)for(const t of g.t)if(t[0]===id)return{e,g,t}}
 function vTask(v){const {e,g,t}=findTask(v.id);
   if(!FORM||FORM.id!==v.id){const r=(REG[v.id]&&!REG[v.id].borrar)?REG[v.id]:{};
-    FORM={id:v.id,estado:r.estado||'',foto:r.foto||'',fotoDespues:r.fotoDespues||'',obs:r.obs||'',fecha:r.fecha||today(),fechaCorr:r.fechaCorr||today(),mecanico:r.mecanico||mec(),existe:!!r.estado}}
+    FORM={id:v.id,estado:r.estado||'',foto:r.foto||'',fotoDespues:r.fotoDespues||'',obs:r.obs||'',fecha:r.fecha||today(),fechaFin:r.fechaFin||today(),fechaCorr:r.fechaCorr||today(),mecanico:r.mecanico||mec(),existe:!!r.estado,revTaller:r.revTaller||'',revOper:r.revOper||'',revCCAM:r.revCCAM||''}}
   header('Registrar tarea',`${e.equipo} · ${t[0]}`,true);
   const F=FORM,sel=F.estado==='CORR'?'COR':F.estado;
   let h=`<div class="info"><div class="k">${esc(g.n)}</div><h2>${esc(t[1])}</h2><div class="m"><span>${esc(t[2])}</span><span>${esc(t[3])}</span>${F.existe?`<span>${LBL[F.estado]}</span>`:''}</div></div>
@@ -403,17 +431,23 @@ function vTask(v){const {e,g,t}=findTask(v.id);
    <div class="seg">${[['OK','Todo bien',IC.ok],['COR','Corregir',IC.warn],['NA','No aplica',IC.na]].map(([k,l,i])=>`<button class="${k} ${sel===k?'on':''}" data-st="${k}">${i}${l}</button>`).join('')}</div></div>`;
   if(sel){
     h+=`<div class="fs"><h4>${CH}${sel==='COR'?'Hallazgo':'Evidencia'}</h4>
-     <div class="f"><div class="lbl">Fecha en que el taller realizó la tarea <span class="req">*</span></div><input type="date" class="inp" id="fFecha" value="${F.fecha}"></div>
+     <div class="row2"><div class="f"><div class="lbl">Fecha inicio <span class="req">*</span></div><input type="date" class="inp" id="fFecha" value="${F.fecha}"></div>
+     <div class="f"><div class="lbl">Fecha fin <span class="req">*</span></div><input type="date" class="inp" id="fFechaFin" value="${F.fechaFin}"></div></div>
      ${photoField('foto',sel==='COR'?'Foto del hallazgo (antes)':'Foto de la tarea',true)}
      <div class="f"><div class="lbl">${sel==='COR'?'Corrección a realizar':sel==='NA'?'Motivo por el que no aplica <span class="req">*</span>':'Observaciones'}</div><textarea class="inp" id="fObs" placeholder="${sel==='COR'?'Describa lo que se debe corregir':''}">${esc(F.obs)}</textarea></div></div>`;
     if(sel==='COR')h+=`<div class="fs"><h4>${CH}Corrección realizada</h4>
      <div class="f"><div class="lbl">Fecha de corrección</div><input type="date" class="inp" id="fFechaCorr" value="${F.fechaCorr}"></div>
      ${photoField('fotoDespues','Foto ya corregido',true,'Sin esta foto la tarea queda "Por corregir" y no suma al avance.')}</div>`;
-    h+=`<div class="fs"><h4>${CH}Responsable</h4><div class="f"><div class="lbl">Mecánico <span class="req">*</span></div><input class="inp" id="fMec" value="${esc(F.mecanico)}" placeholder="Nombre y apellido"></div></div>`}
+    h+=`<div class="fs"><h4>${CH}Responsable</h4><div class="f"><div class="lbl">Mecánico <span class="req">*</span></div><input class="inp" id="fMec" value="${esc(F.mecanico)}" placeholder="Nombre y apellido"></div></div>
+    <div class="fs"><h4>${CH}Revisión</h4>${REVS.map(([k,l])=>`<label class="rev ${F[k]?'on':''}"><input type="checkbox" data-rev="${k}" ${F[k]?'checked':''}><span class="bx"></span><span class="tx"><b>${l}</b><small>${F[k]?esc(F[k]):'Sin revisar'}</small></span></label>`).join('')}
+     <div class="help">Al marcar se guarda su nombre y la fecha.</div></div>`}
   h+=`<div class="err" id="err"></div>${F.existe?'<button class="del" id="fDel">Borrar registro de esta tarea</button>':''}`;
   $('#main').innerHTML=h;
   $$('[data-st]').forEach(b=>b.onclick=()=>{keep();const k=b.dataset.st;F.estado=k==='COR'&&F.fotoDespues?'CORR':k;vTask(v)});
   bindPhotos(()=>vTask(v));
+  $$('[data-rev]').forEach(c=>c.onchange=()=>{keep();const k=c.dataset.rev;const who=(F.mecanico||mec()||'').trim();
+    if(c.checked&&!who){c.checked=false;return toast('Escriba primero su nombre en Responsable')}
+    F[k]=c.checked?`${who} · ${fmtD(today())}`:'';vTask(v)});
   if($('#fDel'))$('#fDel').onclick=async()=>{if(!confirm('¿Borrar el registro de esta tarea?'))return;await put({id:v.id,borrar:true,estado:'',pend:true,ts:Date.now()});toast('Registro borrado');back();sync()};
   showBar(back,saveTask);
 }
@@ -430,16 +464,18 @@ function bindPhotos(after){AFTER=after;
 }
 $('#camera').onchange=async ev=>{const f=ev.target.files[0];if(!f||!CAMKEY)return;
   try{FORM[CAMKEY]=await compress(f);if(CAMKEY==='fotoDespues'&&FORM.estado==='COR')FORM.estado='CORR';AFTER&&AFTER()}catch(e){toast('No se pudo leer la foto')}};
-function keep(){const g=id=>$(id)&&$(id).value;if(!FORM)return;if($('#fFecha'))FORM.fecha=g('#fFecha');if($('#fFechaCorr'))FORM.fechaCorr=g('#fFechaCorr');if($('#fObs'))FORM.obs=g('#fObs').trim();if($('#fMec'))FORM.mecanico=g('#fMec').trim();
+function keep(){const g=id=>$(id)&&$(id).value;if(!FORM)return;if($('#fFecha'))FORM.fecha=g('#fFecha');if($('#fFechaCorr'))FORM.fechaCorr=g('#fFechaCorr');if($('#fFechaFin'))FORM.fechaFin=g('#fFechaFin');if($('#fObs'))FORM.obs=g('#fObs').trim();if($('#fMec'))FORM.mecanico=g('#fMec').trim();
   ['#iHor','#iFicha','#iTec','#iFecha','#iEst'].forEach(s=>{if($(s))FORM[$(s).dataset.k]=$(s).value.trim()})}
 async function saveTask(){keep();const F=FORM,err=m=>{$('#err').textContent=m;$('#err').scrollIntoView({block:'center',behavior:'smooth'})};
   if(!F.estado)return err('Seleccione el resultado: Todo bien, Corregir o No aplica.');
-  if(!F.fecha)return err('Indique la fecha en que el taller realizó la tarea.');
+  if(!F.fecha)return err('Indique la fecha de inicio.');
+  if(!F.fechaFin)return err('Indique la fecha de fin.');
+  if(F.fechaFin<F.fecha)return err('La fecha fin no puede ser antes de la fecha inicio.');
   if(!F.foto)return err('La foto es obligatoria. Toque “Tomar foto”.');
   if(F.estado==='NA'&&!F.obs)return err('Escriba el motivo por el que no aplica.');
   if(!F.mecanico)return err('Escriba el nombre del mecánico.');
   const cor=F.estado==='COR'||F.estado==='CORR';
-  const rec={id:F.id,estado:F.estado,fecha:F.fecha,mecanico:F.mecanico,obs:F.obs,foto:F.foto,fotoDespues:cor?F.fotoDespues:'',fechaCorr:cor?F.fechaCorr:'',pend:true,ts:Date.now()};
+  const rec={id:F.id,estado:F.estado,fecha:F.fecha,fechaFin:F.fechaFin,revTaller:F.revTaller,revOper:F.revOper,revCCAM:F.revCCAM,mecanico:F.mecanico,obs:F.obs,foto:F.foto,fotoDespues:cor?F.fotoDespues:'',fechaCorr:cor?F.fechaCorr:'',pend:true,ts:Date.now()};
   ls('mecanico',F.mecanico);
   try{await put(rec)}catch(e){return err('No se pudo guardar: memoria del teléfono llena.')}
   toast(F.estado==='COR'?'Guardado · queda por corregir':'Guardado ✔');back();sync();
@@ -448,16 +484,13 @@ async function saveTask(){keep();const F=FORM,err=m=>{$('#err').textContent=m;$(
 // ================= Ficha del equipo =================
 function vInfEdit({eq}){const e=DATA[eq],inf=REG['INF-'+eq]||{};
   if(!FORM||FORM.id!=='INF-'+eq)FORM={id:'INF-'+eq,imagen:inf.imagen||'',horometro:inf.horometro||'',estatus:inf.estatus||'EN PROCESO',tipo:'Reparación',fechaInsp:inf.fechaInsp||today(),fichaCCAM:inf.fichaCCAM||'',tecnicoCCAM:inf.tecnicoCCAM||''};
-  header('Ficha del equipo',`${e.equipo} · Grúa Terex ${e.modelo}`,true);const F=FORM;
+  header('Ficha del equipo',`${e.equipo} · ${e.modelo}`,true);const F=FORM;
   $('#main').innerHTML=`<div class="fs"><h4>${CH}Imagen del equipo</h4>${photoField('imagen','Imagen maquinaria',true)}</div>
   <div class="fs"><h4>${CH}Datos del informe</h4>
   <div class="f"><div class="lbl">Elemento específico</div><input class="inp" value="${e.equipo}" readonly></div>
   <div class="f"><div class="lbl">Horómetro</div><div class="num-in"><input id="iHor" data-k="horometro" inputmode="decimal" value="${esc(F.horometro)}" placeholder="0"><button id="hMin">−</button><button id="hMas">+</button></div></div>
   <div class="f"><div class="lbl">Estatus del informe</div><div class="selw"><select class="inp" id="iEst" data-k="estatus">${['EN PROCESO','FINALIZADO'].map(x=>`<option ${F.estatus===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
-  <div class="f"><div class="lbl">Fecha de inspección</div><input type="date" class="inp" id="iFecha" data-k="fechaInsp" value="${F.fechaInsp}"></div></div>
-  <div class="fs"><h4>${CH}CCAM</h4>
-  <div class="f"><div class="lbl">Ficha técnico CCAM</div><input class="inp" id="iFicha" data-k="fichaCCAM" inputmode="numeric" value="${esc(F.fichaCCAM)}"></div>
-  <div class="f"><div class="lbl">Técnico CCAM</div><input class="inp" id="iTec" data-k="tecnicoCCAM" value="${esc(F.tecnicoCCAM)}"></div></div>`;
+  <div class="f"><div class="lbl">Fecha de inspección</div><input type="date" class="inp" id="iFecha" data-k="fechaInsp" value="${F.fechaInsp}"></div></div>`;
   const step=d=>{const i=$('#iHor');i.value=Math.max(0,(parseFloat(i.value)||0)+d)};
   $('#hMin').onclick=()=>step(-1);$('#hMas').onclick=()=>step(1);
   bindPhotos(()=>vInfEdit({eq}));
@@ -465,7 +498,7 @@ function vInfEdit({eq}){const e=DATA[eq],inf=REG['INF-'+eq]||{};
 }
 
 // ================= Bitácora diaria =================
-function vBit({eq}){const e=DATA[eq];header('Bitácora diaria',`${e.equipo} · Grúa Terex ${e.modelo}`,true);
+function vBit({eq}){const e=DATA[eq];header('Bitácora diaria',`${e.equipo} · ${e.modelo}`,true);
   const idx={};allT(e).forEach(x=>idx[x.t[0]]=x);
   const regs=Object.values(REG).filter(r=>idx[r.id]&&!r.borrar&&r.estado).map(r=>({r,f:r.estado==='CORR'&&r.fechaCorr?r.fechaCorr:r.fecha})).sort((a,b)=>(b.f||'').localeCompare(a.f||'')||b.r.ts-a.r.ts);
   if(!regs.length){$('#main').innerHTML='<div class="empty">Todavía no hay tareas registradas.</div>'+foot();return}
@@ -503,9 +536,9 @@ $$('[data-go]').forEach(b=>b.onclick=()=>{NAV=[{v:'home'}];FORM=null;$('#drawer'
 $('#cfgSave').onclick=()=>{ls('mecanico',$('#cfgMec').value.trim());$('#drawer').classList.remove('on');toast('Nombre guardado')};
 $('#dSync').onclick=()=>{$('#drawer').classList.remove('on');sync(true)};
 $('#dCsv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const rows=[['EQUIPO','MODELO','ID_TAREA','SISTEMA','DESCRIPCION_TAREA','COMPONENTE','ORIGEN_TAREA','ESTADO','FECHA','FECHA_CORRECCION','MECANICO','OBSERVACIONES','FOTO','FOTO_CORREGIDO']];
+  const rows=[['EQUIPO','MODELO','ID_TAREA','SISTEMA','DESCRIPCION_TAREA','COMPONENTE','ORIGEN_TAREA','ESTADO','FECHA_INICIO','FECHA_FIN','FECHA_CORRECCION','MECANICO','OBSERVACIONES','FOTO','FOTO_CORREGIDO','REV_SUP_TALLER','REV_SUP_OPERACION','REV_CCAM']];
   for(const k of ORDER){const e=DATA[k];e.grupos.forEach(g=>g.t.forEach(t=>{const st=stOf(t[0]),r=st?REG[t[0]]:{};
-    rows.push([e.equipo,e.modelo,t[0],g.n,t[1],t[2],t[3],LBL[st],fmtD(r.fecha),fmtD(r.fechaCorr),r.mecanico||'',r.obs||'',r.foto?'SI':'NO',r.fotoDespues?'SI':'NO'])}))}
+    rows.push([e.equipo,e.modelo,t[0],g.n,t[1],t[2],t[3],LBL[st],fmtD(r.fecha),fmtD(r.fechaFin),fmtD(r.fechaCorr),r.mecanico||'',r.obs||'',r.foto?'SI':'NO',r.fotoDespues?'SI':'NO',r.revTaller||'',r.revOper||'',r.revCCAM||''])}))}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}));a.download=`avance_gruas_${today()}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)};
 
 // ================= Sincronización con Google Sheets / Drive =================
@@ -524,6 +557,7 @@ async function sync(manual){const url=api();
       if(r.borrar)await del(r.id);else{const n={...r,pend:false};['foto','fotoDespues','imagen'].forEach(k=>{if(res[k])n[k]=res[k]});await put(n)}}
     const j=await(await fetch(url+(url.includes('?')?'&':'?')+'t='+Date.now())).json();
     if(!j.ok)throw new Error(j.error||'error');
+    if(j.tareas&&j.tareas.length){applyTareas(j.tareas);try{localStorage.setItem('tareas',JSON.stringify(j.tareas))}catch(e){}}
     const srv={};[...(j.registros||[]),...(j.informes||[])].forEach(x=>srv[x.id]=x);
     for(const x of Object.values(srv)){const l=REG[x.id];if(!l||(!l.pend&&x.ts>=(l.ts||0)))await put({...x,pend:false})}
     for(const l of Object.values(REG))if(!l.pend&&!srv[l.id])await del(l.id);
@@ -535,10 +569,13 @@ async function sync(manual){const url=api();
 $('#syncBtn').onclick=()=>sync(true);
 addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
-setInterval(()=>sync(),60000);
+setInterval(()=>sync(),30000);
 
 // ================= Arranque =================
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator){let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||FORM)return;reloaded=true;location.reload()});
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    const up=()=>reg.update().catch(()=>{});setInterval(up,5*60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up()})}).catch(()=>{}))}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 (async()=>{const t0=Date.now();
   try{await openDB();await loadAll();render();status();await Promise.race([sync(),new Promise(r=>setTimeout(r,6000))])}

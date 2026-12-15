@@ -37,6 +37,18 @@ function configurar() {
   Logger.log('Listo. Fotos en: ' + f.getUrl());
 }
 
+/** Ejecutar una vez: agrega las columnas de fecha fin y revisiones. */
+function actualizarHoja() {
+  const sh = SpreadsheetApp.openById(HOJA_ID).getSheetByName(HOJA);
+  sh.getRange(1, 9).setValue('FECHA_INICIO');
+  const h = ['FECHA_FIN', 'REV_SUP_TALLER', 'REV_SUP_OPERACION', 'REV_CCAM'];
+  sh.getRange(1, 18, 1, 4).setValues([h]).setFontWeight('bold').setFontColor('#ffffff').setBackground('#212121');
+  sh.getRange(2, 18, Math.max(sh.getLastRow() - 1, 1), 4).setNumberFormat('@');
+  const hi = SpreadsheetApp.openById(HOJA_ID).getSheetByName(HIST);
+  hi.getRange(1, 8).setValue('FECHA_INICIO');
+  hi.getRange(1, 13, 1, 4).setValues([h]).setFontWeight('bold').setFontColor('#ffffff').setBackground('#212121');
+}
+
 function doGet() {
   const sh = SpreadsheetApp.openById(HOJA_ID).getSheetByName(HOJA);
   const v = sh.getDataRange().getDisplayValues();
@@ -47,8 +59,14 @@ function doGet() {
     out.push({
       id: r[0], estado: CODIGOS[r[7]] || '', fecha: iso_(r[8]), fechaCorr: iso_(r[9]),
       mecanico: r[10], obs: r[11], foto: idDe_(r[12]), fotoDespues: idDe_(r[13]),
-      ts: Number(String(r[15]).replace(/\D/g, '')) || 0
+      ts: Number(String(r[15]).replace(/\D/g, '')) || 0,
+      fechaFin: iso_(r[17]), revTaller: r[18] || '', revOper: r[19] || '', revCCAM: r[20] || ''
     });
+  }
+  const tareas = [];
+  for (let i = 1; i < v.length; i++) {
+    const r = v[i]; if (!r[0]) continue;
+    tareas.push([r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[16] || TIPO_DEFECTO]);
   }
   const iv = hojaInf_().getDataRange().getDisplayValues(), informes = [];
   for (let i = 1; i < iv.length; i++) {
@@ -56,7 +74,7 @@ function doGet() {
     informes.push({ id: r[0], equipo: r[1], modelo: r[2], imagen: idDe_(r[3]), horometro: r[4], estatus: r[5], tipo: r[6],
       fechaInsp: iso_(r[7]), fichaCCAM: r[8], tecnicoCCAM: r[9], ts: Number(String(r[11]).replace(/\D/g, '')) || 0 });
   }
-  return json_({ ok: true, registros: out, informes: informes, hora: Date.now() });
+  return json_({ ok: true, tareas: tareas, registros: out, informes: informes, hora: Date.now() });
 }
 
 function doPost(e) {
@@ -77,6 +95,7 @@ function doPost(e) {
 
     if (d.borrar) {
       sh.getRange(fila, 8, 1, 9).clearContent();
+      sh.getRange(fila, 18, 1, 4).clearContent();
       historial_(info, 'Borrado', d, '', '');
       return json_({ ok: true });
     }
@@ -87,6 +106,7 @@ function doPost(e) {
       ESTADOS[d.estado] || '', dmy_(d.fecha), (d.estado === 'COR' || d.estado === 'CORR') ? dmy_(d.fechaCorr) : '',
       d.mecanico || '', d.obs || '', url_(fotoId), url_(fotoDespuesId), ahora, ts
     ]]);
+    sh.getRange(fila, 18, 1, 4).setValues([[dmy_(d.fechaFin), d.revTaller || '', d.revOper || '', d.revCCAM || '']]);
     historial_(info, ESTADOS[d.estado], d, url_(fotoId), url_(fotoDespuesId));
     return json_({ ok: true, foto: fotoId, fotoDespues: fotoDespuesId });
   } catch (err) {
@@ -149,7 +169,8 @@ function sub_(padre, nombre) { const it = padre.getFoldersByName(nombre); return
 function historial_(info, estado, d, f1, f2) {
   SpreadsheetApp.openById(HOJA_ID).getSheetByName(HIST).appendRow([
     Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm'), info[0], info[1], info[2], info[3], info[4],
-    estado, dmy_(d.fecha), d.mecanico || '', d.obs || '', f1, f2
+    estado, dmy_(d.fecha), d.mecanico || '', d.obs || '', f1, f2,
+    dmy_(d.fechaFin), d.revTaller || '', d.revOper || '', d.revCCAM || ''
   ]);
 }
 function url_(id) { return id ? 'https://drive.google.com/file/d/' + id + '/view' : ''; }
