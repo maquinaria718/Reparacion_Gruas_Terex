@@ -4,6 +4,7 @@
  * Luego: Implementar > Nueva implementación > Aplicación web
  *        Ejecutar como: Yo   |   Quién tiene acceso: Cualquier persona
  */
+const HOJA_ID = '1bQvZoX_ECydSuj6PXG0azZYAJpQcEhCCUsThMlAq-7c'; // hoja Seguimiento Reparación Grúas Terex
 const HOJA = 'TAREAS';
 const HIST = 'HISTORIAL';
 const INF = 'INFORMES';
@@ -17,7 +18,7 @@ const TZ = 'America/Guatemala';
 
 /** Ejecutar UNA vez desde el editor (botón ▶ Ejecutar) para dar permisos y preparar la hoja. */
 function configurar() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = SpreadsheetApp.openById(HOJA_ID);
   const sh = ss.getSheetByName(HOJA);
   if (!sh) throw new Error('No existe la hoja TAREAS');
   const n = Math.max(sh.getLastRow(), 2);
@@ -37,7 +38,7 @@ function configurar() {
 }
 
 function doGet() {
-  const sh = SpreadsheetApp.getActive().getSheetByName(HOJA);
+  const sh = SpreadsheetApp.openById(HOJA_ID).getSheetByName(HOJA);
   const v = sh.getDataRange().getDisplayValues();
   const out = [];
   for (let i = 1; i < v.length; i++) {
@@ -64,7 +65,7 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (String(d.id).indexOf('INF-') === 0) return json_(guardarInforme_(d));
-    const sh = SpreadsheetApp.getActive().getSheetByName(HOJA);
+    const sh = SpreadsheetApp.openById(HOJA_ID).getSheetByName(HOJA);
     const ids = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(x => String(x[0]));
     const i = ids.indexOf(d.id);
     if (i < 0) return json_({ ok: false, error: 'Tarea no encontrada: ' + d.id });
@@ -109,7 +110,7 @@ function subir_(v, info, tipo) {
   return f.getId();
 }
 function hojaInf_() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = SpreadsheetApp.openById(HOJA_ID);
   let sh = ss.getSheetByName(INF);
   if (!sh) {
     sh = ss.insertSheet(INF);
@@ -146,7 +147,7 @@ function carpeta_() {
 }
 function sub_(padre, nombre) { const it = padre.getFoldersByName(nombre); return it.hasNext() ? it.next() : padre.createFolder(nombre); }
 function historial_(info, estado, d, f1, f2) {
-  SpreadsheetApp.getActive().getSheetByName(HIST).appendRow([
+  SpreadsheetApp.openById(HOJA_ID).getSheetByName(HIST).appendRow([
     Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm'), info[0], info[1], info[2], info[3], info[4],
     estado, dmy_(d.fecha), d.mecanico || '', d.obs || '', f1, f2
   ]);
