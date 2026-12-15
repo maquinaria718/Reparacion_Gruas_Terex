@@ -1,16 +1,16 @@
 {
-  "name": "Tareas Reparación Maquinaria",
-  "short_name": "Tareas Reparación",
-  "description": "Seguimiento diario de reparación de maquinaria industrial",
+  "name": "Tareas de Reparación · Temporada 2026-2027",
+  "short_name": "Reparación",
+  "description": "Seguimiento diario de la reparación de maquinaria industrial. Un solo equipo hacia la cima.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#172A36",
+  "theme_color": "#172A36",
   "lang": "es",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
   ]
 }

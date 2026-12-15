@@ -3,187 +3,272 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tareas Reparación Maquinaria</title>
-<meta name="theme-color" content="#ffffff">
+<title>Tareas de Reparación · Temporada 2026-2027</title>
+<meta name="theme-color" content="#172A36">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Tareas Reparación">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reparación">
 <style>
-:root{--acc:#C4621D;--org:#E8581C;--dk:#2b2b2b;--tx:#212121;--lbl:#616161;--line:#c7c7c7;--bg:#f2f2f2;--ok:#2e7d32;--cor:#c62828;--fix:#1565c0;--na:#757575;--pen:#9e9e9e}
+@font-face{font-family:Lato;font-weight:400;font-display:swap;src:url(fonts/lato-400.woff2) format("woff2")}
+@font-face{font-family:Lato;font-weight:700;font-display:swap;src:url(fonts/lato-700.woff2) format("woff2")}
+@font-face{font-family:Lato;font-weight:900;font-display:swap;src:url(fonts/lato-900.woff2) format("woff2")}
+:root{--nv:#172A36;--nv2:#22394A;--sl:#47545C;--or:#FE6F17;--or2:#F26722;--bg:#F0F0ED;--ln:#D6D6D3;--tx:#172A36;--mut:#6B767D;
+ --ok:#2E8B57;--cor:#FE6F17;--fix:#2D6FA3;--na:#9AA3A8;--pen:#C3C8CB;--r:14px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:#fff;color:var(--tx);font-family:Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;font-size:16px}
-button{font-family:inherit}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Lato,"Segoe UI",system-ui,sans-serif;font-size:16px}
+button{font-family:inherit;cursor:pointer}
 .hide{display:none!important}
+.chev{display:inline-flex;gap:0;color:var(--or);font-weight:900;letter-spacing:-.18em;margin-right:.35em}
 
 /* ---------- Splash ---------- */
-#splash{position:fixed;inset:0;z-index:50;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:opacity .35s}
-#splash:before,#splash:after{content:"";position:absolute;width:62vw;height:62vw;max-width:420px;max-height:420px;background:var(--org)}
-#splash:before{top:0;left:0;clip-path:polygon(0 0,55% 0,0 55%)}
-#splash:after{bottom:0;right:0;clip-path:polygon(100% 45%,100% 100%,45% 100%)}
-.sp-band{position:absolute;width:140vw;height:22px;background:#e6e6e6;transform:rotate(-45deg)}
-.sp-band.a{top:22vh;left:-30vw}.sp-band.b{bottom:22vh;right:-30vw}
-.sp-title{position:relative;text-align:center;font-weight:900;line-height:.95;letter-spacing:.5px;font-family:Impact,"Arial Black","Segoe UI Black",sans-serif}
-.sp-title .l1,.sp-title .l3{font-size:clamp(40px,13vw,64px);color:#1b1b1b}
-.sp-title .l2{font-size:clamp(34px,11vw,54px);color:var(--org);display:flex;align-items:center;justify-content:center;gap:10px}
-.sp-title .l2:before,.sp-title .l2:after{content:"";border:9px solid transparent}
-.sp-title .l2:before{border-right:16px solid var(--org)}.sp-title .l2:after{border-left:16px solid var(--org)}
-.sp-dash{height:8px;width:min(70vw,330px);margin:10px auto 0;background:repeating-linear-gradient(-60deg,var(--org) 0 14px,transparent 14px 22px)}
-.sp-logo{position:relative;width:min(52vw,250px);margin:26px 0 10px}
-.sp-sync{position:relative;font-weight:800;letter-spacing:1.5px;color:#333;font-size:15px;margin-top:6px}
-.sp-bar{position:relative;width:min(55vw,250px);height:9px;border-radius:5px;background:#e0e0e0;margin-top:8px;overflow:hidden}
-.sp-bar i{position:absolute;left:0;top:0;bottom:0;width:35%;background:var(--org);border-radius:5px;animation:sp 1.2s ease-in-out infinite}
-@keyframes sp{0%{left:-35%}100%{left:100%}}
+#splash{position:fixed;inset:0;z-index:80;background:#0c1820 url(img/cima.jpg) center/cover;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;transition:opacity .45s}
+#splash:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,42,54,.25) 0%,rgba(23,42,54,.35) 40%,rgba(12,24,32,.92) 78%)}
+#splash>*{position:relative}
+#splash>.sp-logo{position:absolute}
+.sp-logo{position:absolute;top:calc(22px + env(safe-area-inset-top));right:20px;height:30px}
+.sp-in{padding:0 28px calc(46px + env(safe-area-inset-bottom))}
+.sp-k{font-size:13px;letter-spacing:4px;font-weight:700;opacity:.85}
+.sp-t{font-weight:900;font-size:clamp(34px,10vw,52px);line-height:1.02;margin:10px 0 6px;letter-spacing:.5px}
+.sp-t .o{color:var(--or)}
+.sp-line{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:5px;font-size:14px;margin:14px 0 26px}
+.sp-line:before,.sp-line:after{content:"";height:1px;background:#fff;flex:1;opacity:.8}
+.sp-pill{display:inline-block;background:var(--or);color:#fff;padding:6px 14px;border-radius:3px;font-size:13px;letter-spacing:2px}
+.sp-bar{height:3px;background:rgba(255,255,255,.2);margin-top:28px;border-radius:2px;overflow:hidden;position:relative}
+.sp-bar i{position:absolute;top:0;bottom:0;width:30%;background:var(--or);animation:ld 1.1s ease-in-out infinite}
+@keyframes ld{0%{left:-30%}100%{left:100%}}
+.sp-sync{font-size:12px;letter-spacing:3px;margin-top:10px;opacity:.75}
 
 /* ---------- Header ---------- */
-header{position:sticky;top:0;z-index:10;background:#fff;display:flex;align-items:center;gap:6px;padding:calc(6px + env(safe-area-inset-top)) 6px 6px;border-bottom:1px solid #e0e0e0;min-height:56px}
-.hbtn{background:none;border:0;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#333;position:relative;flex:none}
-.hbtn:active{background:#eee}
-.hbtn svg{width:26px;height:26px}
-header h1{flex:1;margin:0;font-size:19px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#syncBtn.spin svg{animation:rot 1s linear infinite}
-@keyframes rot{to{transform:rotate(360deg)}}
-.badge{position:absolute;top:4px;right:2px;background:var(--cor);color:#fff;font-size:10px;font-weight:700;border-radius:9px;padding:1px 5px;min-width:16px}
-.badge.warn{background:#f9a825}
+header{position:sticky;top:0;z-index:20;background:var(--nv);color:#fff;display:flex;align-items:center;gap:4px;padding:calc(6px + env(safe-area-inset-top)) 6px 6px;min-height:58px}
+.hb{background:none;border:0;color:#fff;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;flex:none}
+.hb:active{background:rgba(255,255,255,.12)}
+.hb svg{width:24px;height:24px}
+header h1{flex:1;margin:0;font-size:17px;font-weight:700;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1 small{display:block;font-size:11px;font-weight:400;opacity:.7;letter-spacing:1.5px;text-transform:uppercase}
+#syncBtn.spin svg{animation:rot 1s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+.badge{position:absolute;top:5px;right:3px;background:var(--or);color:#fff;font-size:10px;font-weight:900;border-radius:9px;padding:1px 5px;min-width:16px;text-align:center}
+.badge.warn{background:#E0A800}
+main{max-width:780px;margin:auto;padding-bottom:120px}
 
-main{padding:0 0 110px;max-width:760px;margin:auto}
+/* ---------- Hero ---------- */
+.hero{position:relative;color:#fff;background:var(--nv) center/cover no-repeat;padding:26px 20px 22px;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,42,54,.15),rgba(23,42,54,.88) 85%)}
+.hero>*{position:relative}
+.hero .k{font-size:12px;letter-spacing:3px;font-weight:700;opacity:.85;text-transform:uppercase}
+.hero h2{margin:6px 0 4px;font-size:28px;font-weight:900;line-height:1.05;letter-spacing:.3px}
+.hero h2 .o{color:var(--or)}
+.hero p{margin:0;font-size:14px;opacity:.9}
+.hero .edit{position:absolute;top:14px;right:14px;background:rgba(23,42,54,.7);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:20px;padding:7px 14px;font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center}
+.hero .edit svg{width:16px;height:16px}
 
-/* ---------- Deck (lista de equipos) ---------- */
-.deck{display:flex;gap:14px;padding:14px 16px;border-bottom:1px solid #eee;cursor:pointer;align-items:center}
-.deck:active{background:#f7f7f7}
-.thumb{width:78px;height:78px;border-radius:6px;background:#eceff1 center/cover no-repeat;flex:none;display:flex;align-items:center;justify-content:center}
-.thumb svg{width:40px;height:40px;opacity:.45}
-.deck .t1{font-size:17px;font-weight:500}.deck .t2{font-size:14px;color:var(--lbl);margin-top:2px}
-.deck .t3{font-size:13px;margin-top:6px;display:flex;align-items:center;gap:8px}
-.mini{flex:1;max-width:140px;height:6px;border-radius:3px;background:#e0e0e0;overflow:hidden}.mini i{display:block;height:100%;background:var(--acc)}
-.pct{font-weight:700;color:var(--acc)}
+/* ---------- KPIs ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:-18px 14px 6px;position:relative;z-index:2}
+.kpi{background:#fff;border-radius:12px;padding:12px 8px;text-align:center;box-shadow:0 4px 14px rgba(23,42,54,.12)}
+.kpi b{display:block;font-size:22px;font-weight:900;color:var(--nv)}
+.kpi b.o{color:var(--or)}
+.kpi span{font-size:11px;color:var(--mut);letter-spacing:.3px;line-height:1.2;display:block;margin-top:2px}
 
-/* ---------- Detalle (como AppSheet) ---------- */
-.hero{width:100%;aspect-ratio:16/10;background:#eceff1 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#90a4ae;font-size:14px}
-.sec{padding:14px 16px 4px}
-.fld{margin-bottom:16px}
-.lbl{font-size:13px;color:var(--lbl);letter-spacing:.4px;text-transform:uppercase;margin-bottom:5px}
-.val{font-size:17px}
-.box{border:1px solid var(--line);border-radius:4px;padding:12px 14px;color:#757575;font-size:16px;line-height:1.55;margin:4px 16px 18px}
-.box b{color:#555;font-weight:500}
-.card{margin:8px 16px 18px;border-radius:6px;box-shadow:0 1px 4px #0003;background:#fff;overflow:hidden}
-.card .ch{padding:14px 16px;font-size:15px;font-weight:500;letter-spacing:.3px;text-transform:uppercase;color:#444;background:#fafafa;border-bottom:1px solid #eee}
-.row{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #eee;cursor:pointer;font-size:17px}
-.row:last-child{border-bottom:0}
-.row:active{background:#f6f6f6}
-.row .n{color:var(--lbl);font-size:15px}
-.row .r{margin-left:auto;display:flex;align-items:center;gap:8px}
-.chev{width:20px;height:20px;color:#555;flex:none}
-.links{display:flex;justify-content:flex-end;gap:28px;padding:4px 20px 16px}
-.lnk{background:none;border:0;color:var(--acc);font-weight:600;font-size:16px;padding:6px 2px}
-.big{display:flex;align-items:center;gap:14px;margin:0 16px 18px}
-.big .bar{flex:1;height:12px;border-radius:6px;background:#e0e0e0;overflow:hidden}.big .bar i{display:block;height:100%;background:var(--acc)}
-.big .pct{font-size:24px}
-.dot{width:10px;height:10px;border-radius:50%;flex:none}
-.c-{background:var(--pen)}.c-OK{background:var(--ok)}.c-COR{background:var(--cor)}.c-CORR{background:var(--fix)}.c-NA{background:var(--na)}
+/* ---------- Sections ---------- */
+.sh{display:flex;align-items:center;justify-content:space-between;margin:24px 18px 10px;padding-bottom:8px;border-bottom:1px solid var(--ln)}
+.sh h3{margin:0;font-size:13px;font-weight:900;letter-spacing:1.6px;text-transform:uppercase;color:var(--nv);display:flex;align-items:center}
+.sh a,.sh button{background:none;border:0;color:var(--or);font-weight:900;font-size:13px;letter-spacing:.5px}
+.card{background:#fff;border-radius:var(--r);margin:0 14px 12px;box-shadow:0 1px 3px rgba(23,42,54,.08);overflow:hidden}
 
-/* ---------- Tabla de tareas ---------- */
-.search{margin:12px 16px;position:relative}
-.search input{width:100%;padding:12px 14px 12px 40px;border:1px solid var(--line);border-radius:4px;font-size:16px}
-.search svg{position:absolute;left:12px;top:13px;width:20px;height:20px;color:#777}
-.gh{padding:12px 16px 8px;background:#f5f5f5;border-top:1px solid #e6e6e6;border-bottom:1px solid #e6e6e6;display:flex;align-items:center;gap:10px;position:sticky;top:56px;z-index:2}
-.gh b{flex:1;font-size:14px;font-weight:600;text-transform:uppercase;color:#555;letter-spacing:.3px}
-.gh span{font-size:13px;color:var(--lbl)}
-.tr{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid #eee;cursor:pointer;align-items:center}
-.tr:active{background:#f6f6f6}
+/* ---------- Equipos ---------- */
+.eq{display:flex;gap:14px;align-items:center;padding:16px;cursor:pointer}
+.eq:active{background:#fafaf8}
+.num{width:42px;height:42px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;border:2.5px solid var(--or);color:var(--or)}
+.num.f{background:var(--or);color:#fff}
+.num.n{border-color:var(--nv);color:var(--nv)}
+.num.nf{background:var(--nv);border-color:var(--nv);color:#fff}
+.eq .tx{flex:1;min-width:0}
+.eq .t1{font-weight:900;font-size:18px}
+.eq .t2{font-size:13px;color:var(--mut);margin-top:1px}
+.bar{height:7px;border-radius:4px;background:#E6E6E2;overflow:hidden;margin-top:9px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--or2),var(--or));border-radius:4px}
+.eq .pc{text-align:right;flex:none}
+.eq .pc b{font-size:22px;font-weight:900;color:var(--or)}
+.eq .pc small{display:block;font-size:11px;color:var(--mut);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.thumb{width:62px;height:62px;border-radius:10px;background:#dfe3e5 center/cover;flex:none}
+
+/* ---------- Ruta a la cima ---------- */
+.ruta{display:flex;gap:16px;align-items:center;padding:16px}
+.mt{position:relative;width:120px;flex:none}
+.mt img{width:100%;display:block}
+.mt .fl{position:absolute;left:0;right:0;height:2px;background:var(--or);box-shadow:0 0 0 1px #fff}
+.mt .fl span{position:absolute;right:0;top:-22px;background:var(--or);color:#fff;font-size:11px;font-weight:900;padding:2px 6px;border-radius:3px}
+.ruta .st{flex:1}
+.ruta .st div{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:14px;border-bottom:1px dashed var(--ln)}
+.ruta .st div:last-child{border:0}
+.ruta .st b{margin-left:auto;font-weight:900}
+
+/* ---------- Pasos / sistemas ---------- */
+.step{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid #EEEEEA;cursor:pointer}
+.step:first-child{border-top:0}
+.step:active{background:#fafaf8}
+.step .num{width:32px;height:32px;font-size:14px;border-width:2px}
+.step .tx{flex:1;min-width:0}
+.step .t1{font-size:15px;font-weight:700}
+.step .t2{font-size:12px;color:var(--mut);margin-top:2px}
+.step .bar{margin-top:6px;height:5px}
+.step .p{font-weight:900;color:var(--or);font-size:14px;min-width:46px;text-align:right}
+.step .p.ok{color:var(--ok)}
+.arrow{width:18px;height:18px;color:#B5BCC0;flex:none}
+
+.estado{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 14px 12px}
+.est{background:#fff;border-radius:12px;padding:12px;border:0;text-align:left;box-shadow:0 1px 3px rgba(23,42,54,.08);border-left:4px solid var(--pen)}
+.est b{display:block;font-size:20px;font-weight:900}
+.est span{font-size:12px;color:var(--mut)}
+.est.OK{border-color:var(--ok)}.est.COR{border-color:var(--cor)}.est.CORR{border-color:var(--fix)}.est.NA{border-color:var(--na)}.est.all{border-color:var(--nv)}
+
+.falta{margin:0 14px 12px;background:var(--nv);color:#fff;border-radius:var(--r);padding:14px 16px;font-size:14px;line-height:1.6}
+.falta b{display:flex;align-items:center;font-size:12px;letter-spacing:1.5px;color:var(--or);margin-bottom:4px}
+.falta span{display:inline-block;background:rgba(255,255,255,.1);border-radius:12px;padding:2px 10px;margin:3px 4px 0 0;font-size:13px}
+
+.ficha{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.ficha div{padding:11px 16px;border-top:1px solid #EEEEEA}
+.ficha div:nth-child(-n+2){border-top:0}
+.ficha div:nth-child(odd){border-right:1px solid #EEEEEA}
+.ficha small{display:block;font-size:10.5px;letter-spacing:1.2px;color:var(--mut);text-transform:uppercase;font-weight:700}
+.ficha span{font-size:15px;font-weight:700}
+
+/* ---------- Lista de tareas ---------- */
+.search{margin:14px;position:relative}
+.search input{width:100%;padding:13px 14px 13px 42px;border:1px solid var(--ln);border-radius:12px;font-size:16px;font-family:inherit;background:#fff}
+.search input:focus{outline:2px solid var(--or);border-color:transparent}
+.search svg{position:absolute;left:13px;top:14px;width:20px;height:20px;color:var(--mut)}
+.filt{display:flex;gap:6px;overflow-x:auto;padding:0 14px 10px;scrollbar-width:none}
+.filt button{border:1px solid var(--ln);background:#fff;border-radius:18px;padding:7px 13px;font-size:13px;white-space:nowrap;color:var(--nv);font-weight:700}
+.filt button.on{background:var(--nv);color:#fff;border-color:var(--nv)}
+.gh{display:flex;align-items:center;gap:10px;background:var(--nv);color:#fff;padding:10px 16px;position:sticky;top:58px;z-index:5;margin-top:10px}
+.gh b{flex:1;font-size:12.5px;letter-spacing:1.4px;text-transform:uppercase;font-weight:900}
+.gh span{font-size:12px;opacity:.85}.gh em{font-style:normal;color:var(--or);font-weight:900;font-size:13px}
+.tr{display:flex;gap:12px;padding:13px 16px;background:#fff;border-bottom:1px solid #EEEEEA;cursor:pointer;align-items:center}
+.tr:active{background:#fafaf8}
+.tr .dot{width:10px;height:10px;border-radius:50%;flex:none}
 .tr .tx{flex:1;min-width:0}
 .tr .d{font-size:15px;line-height:1.3}
-.tr .s{font-size:12.5px;color:var(--lbl);margin-top:3px}
-.tr .ph{width:44px;height:44px;border-radius:4px;background:#eee center/cover;flex:none}
-.st{font-size:11.5px;font-weight:700;color:#fff;border-radius:3px;padding:4px 7px;white-space:nowrap;flex:none}
-.s-{background:var(--pen)}.s-OK{background:var(--ok)}.s-COR{background:var(--cor)}.s-CORR{background:var(--fix)}.s-NA{background:var(--na)}
+.tr .s{font-size:12px;color:var(--mut);margin-top:3px}
+.tr .ph{width:46px;height:46px;border-radius:8px;background:#eee center/cover;flex:none}
+.tag{font-size:11px;font-weight:900;border-radius:4px;padding:4px 8px;white-space:nowrap;flex:none;letter-spacing:.3px}
+.t-{background:#ECEDEE;color:#5d686f}.t-OK{background:#E3F1E9;color:var(--ok)}.t-COR{background:#FFE9DC;color:#D2520A}.t-CORR{background:#E1ECF5;color:var(--fix)}.t-NA{background:#EEF0F1;color:#7b858b}
+.c-{background:var(--pen)}.c-OK{background:var(--ok)}.c-COR{background:var(--cor)}.c-CORR{background:var(--fix)}.c-NA{background:var(--na)}
 
 /* ---------- Formulario ---------- */
-.form{padding:14px 16px}
-.f{margin-bottom:22px}
-.f .lbl{margin-bottom:8px}
-.f .lbl .req{color:var(--cor)}
-.inp{width:100%;border:1px solid var(--line);border-radius:4px;padding:14px;font-size:17px;background:#fff;color:var(--tx);font-family:inherit;display:flex;align-items:center;min-height:52px}
-.inp[readonly],.inp.ro{background:#fafafa;color:#555}
+.info{background:var(--nv);color:#fff;padding:18px 18px 20px}
+.info .k{font-size:11px;letter-spacing:2px;color:var(--or);font-weight:900;text-transform:uppercase}
+.info h2{margin:6px 0 10px;font-size:19px;line-height:1.3;font-weight:700}
+.info .m{display:flex;flex-wrap:wrap;gap:6px}
+.info .m span{background:rgba(255,255,255,.1);border-radius:12px;padding:3px 10px;font-size:12px}
+.fs{background:#fff;margin:12px 14px;border-radius:var(--r);padding:16px;box-shadow:0 1px 3px rgba(23,42,54,.08)}
+.fs h4{margin:0 0 14px;font-size:12px;letter-spacing:1.6px;font-weight:900;text-transform:uppercase;display:flex;align-items:center}
+.f{margin-bottom:16px}.f:last-child{margin-bottom:0}
+.lbl{font-size:12px;color:var(--mut);font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-bottom:7px}
+.req{color:var(--or)}
+.inp{width:100%;border:1px solid var(--ln);border-radius:10px;padding:13px 14px;font-size:16px;background:#fff;color:var(--tx);font-family:inherit}
+.inp:focus{outline:2px solid var(--or);border-color:transparent}
 textarea.inp{min-height:84px;resize:vertical}
-.selw{position:relative}.selw select{appearance:none;-webkit-appearance:none;padding-right:44px}
-.selw:after{content:"";position:absolute;right:18px;top:22px;border:7px solid transparent;border-top:8px solid #555}
-.num{display:flex;align-items:center}.num input{flex:1;border:0;font-size:17px;outline:0;min-width:0}
-.num button{background:none;border:0;font-size:26px;width:44px;color:#444}
-.photo{border:1px solid var(--line);border-radius:4px;overflow:hidden}
-.photo .pv{position:relative;aspect-ratio:4/3;background:#f5f5f5 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#9e9e9e;font-size:15px}
-.photo .x{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;background:#000a;color:#fff;border:0;font-size:22px;line-height:38px}
-.photo .act{display:flex;justify-content:space-between;padding:10px 18px;border-top:1px solid #eee}
-.photo .act button{background:none;border:0;color:var(--acc);font-size:17px;display:flex;align-items:center;gap:8px;padding:6px 0}
-.photo .act svg{width:22px;height:22px}
-.subt{font-size:14px;font-weight:700;color:var(--acc);letter-spacing:.5px;text-transform:uppercase;margin:6px 0 16px;padding-top:12px;border-top:2px solid #f1e0d6}
-.err{color:var(--cor);font-size:14px;margin:-6px 0 10px;min-height:0}
-.help{font-size:13px;color:var(--lbl);margin-top:6px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button{border:2px solid var(--ln);background:#fff;border-radius:12px;padding:12px 4px;font-size:13px;font-weight:900;color:var(--nv);display:flex;flex-direction:column;align-items:center;gap:6px}
+.seg button svg{width:24px;height:24px}
+.seg button.on.OK{border-color:var(--ok);background:#E3F1E9;color:var(--ok)}
+.seg button.on.COR{border-color:var(--or);background:#FFE9DC;color:#D2520A}
+.seg button.on.NA{border-color:var(--na);background:#EEF0F1;color:#5d686f}
+.photo{border-radius:12px;overflow:hidden;border:1.5px dashed #C9CDCF}
+.photo.has{border-style:solid;border-color:var(--ln)}
+.photo .pv{position:relative;aspect-ratio:4/3;background:#F7F7F5 center/cover no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mut);font-size:14px;gap:8px}
+.photo .pv svg{width:36px;height:36px;color:#B9C0C4}
+.photo .x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:rgba(23,42,54,.75);color:#fff;border:0;font-size:20px}
+.photo .act{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #EEEEEA}
+.photo .act button{background:#fff;border:0;color:var(--nv);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 0}
+.photo .act button:first-child{border-right:1px solid #EEEEEA;color:var(--or)}
+.photo .act svg{width:20px;height:20px}
+.help{font-size:12.5px;color:var(--mut);margin-top:6px}
+.err{background:#FFE9DC;color:#B4470A;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700;margin:0 14px 12px}
+.err:empty{display:none}
+.del{display:block;margin:6px auto 20px;background:none;border:0;color:#B4470A;font-weight:700;font-size:14px}
+.num-in{display:flex;align-items:center;border:1px solid var(--ln);border-radius:10px;overflow:hidden}
+.num-in input{flex:1;border:0;padding:13px 14px;font-size:16px;font-family:inherit;min-width:0;outline:0}
+.num-in button{width:48px;height:48px;border:0;background:#F4F4F2;font-size:22px;color:var(--nv)}
+.selw{position:relative}.selw select{appearance:none;-webkit-appearance:none}
+.selw:after{content:"";position:absolute;right:16px;top:20px;border:6px solid transparent;border-top:7px solid var(--nv)}
 
-/* ---------- Barra inferior Cancel / Save ---------- */
-.bbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid #ddd;display:flex;padding:0 0 env(safe-area-inset-bottom)}
-.bbar button{flex:1;background:none;border:0;font-size:19px;padding:20px 0;color:#333}
-.bbar button.sv{color:var(--acc);font-weight:700}
-.bbar button:disabled{opacity:.4}
+/* ---------- Barra inferior ---------- */
+.bbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--ln);display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.bbar button{flex:1;border-radius:12px;padding:15px 0;font-size:16px;font-weight:900;border:2px solid var(--nv);background:#fff;color:var(--nv)}
+.bbar button.sv{flex:2;background:var(--or);border-color:var(--or);color:#fff}
 
-/* ---------- Menú lateral ---------- */
-#drawer{position:fixed;inset:0;z-index:40;background:#0006;display:none}
+/* ---------- Pie ---------- */
+.foot{margin-top:28px;text-align:center;color:var(--mut);font-size:12px;letter-spacing:2px}
+.foot svg{display:block;width:100%;height:60px}
+.foot img{height:30px;margin:8px 0 4px}
+
+/* ---------- Menú ---------- */
+#drawer{position:fixed;inset:0;z-index:60;background:rgba(12,24,32,.55);display:none}
 #drawer.on{display:block}
-#drawer .pn{position:absolute;left:0;top:0;bottom:0;width:min(84vw,340px);background:#fff;overflow:auto;padding-bottom:30px}
-#drawer .top{padding:calc(20px + env(safe-area-inset-top)) 18px 16px;border-bottom:1px solid #eee;display:flex;gap:12px;align-items:center}
-#drawer .top img{width:52px;height:52px}
-#drawer .top b{font-size:16px}
-#drawer .it{display:block;width:100%;text-align:left;background:none;border:0;padding:16px 20px;font-size:16px;border-bottom:1px solid #f2f2f2;color:#333}
-#drawer .cfg{padding:14px 18px}
+#drawer .pn{position:absolute;left:0;top:0;bottom:0;width:min(86vw,340px);background:#fff;overflow:auto}
+#drawer .top{background:var(--nv) url(img/atardecer.jpg) center/cover;position:relative;color:#fff;padding:calc(26px + env(safe-area-inset-top)) 18px 18px}
+#drawer .top:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,42,54,.3),rgba(23,42,54,.9))}
+#drawer .top>*{position:relative}
+#drawer .top img{height:26px}
+#drawer .top b{display:block;font-size:18px;margin-top:22px;font-weight:900}
+#drawer .top small{opacity:.8}
+#drawer .it{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;padding:15px 20px;font-size:15px;font-weight:700;border-bottom:1px solid #F0F0ED;color:var(--nv)}
+#drawer .cfg{padding:16px 18px}
 
 /* ---------- Dibujo ---------- */
-#draw{position:fixed;inset:0;z-index:60;background:#111;display:none;flex-direction:column}
+#draw{position:fixed;inset:0;z-index:90;background:#0c1820;display:none;flex-direction:column}
 #draw.on{display:flex}
 #draw .cv{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
 #draw canvas{max-width:100%;max-height:100%;touch-action:none}
-#draw .tb{display:flex;background:#222;padding-bottom:env(safe-area-inset-bottom)}
-#draw .tb button{flex:1;background:none;border:0;color:#fff;font-size:17px;padding:18px 0}
-#draw .tb button.sv{color:#ffab76;font-weight:700}
+#draw .tb{display:flex;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--nv)}
+#draw .tb button{flex:1;border-radius:10px;padding:13px 0;font-weight:900;border:1.5px solid rgba(255,255,255,.4);background:none;color:#fff;font-size:15px}
+#draw .tb button.sv{background:var(--or);border-color:var(--or)}
 
-.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#323232;color:#fff;padding:12px 18px;border-radius:4px;font-size:15px;z-index:70;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--nv);color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;font-weight:700;z-index:95;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center;border-left:4px solid var(--or)}
 .toast.on{opacity:1}
-.empty{padding:40px 20px;text-align:center;color:#888}
+.empty{padding:40px 20px;text-align:center;color:var(--mut)}
 </style>
 </head>
 <body>
 
 <div id="splash">
-  <div class="sp-band a"></div><div class="sp-band b"></div>
-  <div class="sp-title"><div class="l1">TAREAS</div><div class="l2">REPARACIÓN</div><div class="l3">MAQUINARIA</div><div class="sp-dash"></div></div>
-  <img class="sp-logo" src="logo.svg" alt="">
-  <div class="sp-sync">SINCRONIZANDO</div>
-  <div class="sp-bar"><i></i></div>
+  <img class="sp-logo" src="img/logo-blanco.png" alt="Pantaleon">
+  <div class="sp-in">
+    <div class="sp-k">OPERACIÓN · MAQUINARIA INDUSTRIAL</div>
+    <div class="sp-t"><span class="chev">»</span>TAREAS DE<br><span class="o">REPARACIÓN</span></div>
+    <div class="sp-line">TEMPORADA 2026-2027</div>
+    <span class="sp-pill">Un solo equipo hacia la cima</span>
+    <div class="sp-bar"><i></i></div>
+    <div class="sp-sync">SINCRONIZANDO</div>
+  </div>
 </div>
 
 <header>
-  <button class="hbtn" id="navBtn" aria-label="Menú"></button>
-  <h1 id="title">Tareas Reparación Maquinaria</h1>
-  <button class="hbtn" id="syncBtn" aria-label="Sincronizar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4V1L8 5l4 4V6a6 6 0 0 1 5.65 8.03l1.46 1.46A8 8 0 0 0 12 4zm0 14a6 6 0 0 1-5.65-8.03L4.89 8.51A8 8 0 0 0 12 20v3l4-4-4-4v3z"/></svg><span class="badge hide" id="badge"></span></button>
+  <button class="hb" id="navBtn" aria-label="Menú"></button>
+  <h1 id="title"></h1>
+  <button class="hb" id="syncBtn" aria-label="Sincronizar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4V1L8 5l4 4V6a6 6 0 0 1 5.65 8.03l1.46 1.46A8 8 0 0 0 12 4zm0 14a6 6 0 0 1-5.65-8.03L4.89 8.51A8 8 0 0 0 12 20v3l4-4-4-4v3z"/></svg><span class="badge hide" id="badge"></span></button>
 </header>
 <main id="main"></main>
-<div class="bbar hide" id="bbar"><button id="bCancel">Cancel</button><button class="sv" id="bSave">Save</button></div>
+<div class="bbar hide" id="bbar"><button id="bCancel">Cancelar</button><button class="sv" id="bSave">Guardar</button></div>
 
 <div id="drawer"><div class="pn">
-  <div class="top"><img src="logo.svg" alt=""><div><b>Tareas Reparación Maquinaria</b><div style="font-size:13px;color:#777" id="dMec"></div></div></div>
-  <button class="it" data-go="home">Equipos</button>
-  <button class="it" id="dCsv">Exportar avance (Excel CSV)</button>
-  <button class="it" id="dSync">Sincronizar ahora</button>
+  <div class="top"><img src="img/logo-blanco.png" alt="Pantaleon"><b>Tareas de Reparación</b><small id="dMec"></small></div>
+  <button class="it" data-go="home"><span class="chev">»</span>Equipos</button>
+  <button class="it" id="dCsv"><span class="chev">»</span>Exportar avance (Excel)</button>
+  <button class="it" id="dSync"><span class="chev">»</span>Sincronizar ahora</button>
   <div class="cfg">
     <div class="lbl">Mecánico</div><input class="inp" id="cfgMec" placeholder="Nombre y apellido">
-    <div class="lbl" style="margin-top:16px">Enlace de la hoja (Apps Script /exec)</div><input class="inp" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:13px">
-    <button class="lnk" id="cfgSave" style="margin-top:10px">GUARDAR</button>
+    <button class="del" id="cfgSave" style="color:var(--or);margin-top:10px">GUARDAR NOMBRE</button>
     <div class="help" id="cfgInfo"></div>
   </div>
 </div></div>
 
 <div id="draw"><div class="cv"><canvas id="cv"></canvas></div>
-  <div class="tb"><button id="dwCancel">Cancel</button><button id="dwUndo">Deshacer</button><button class="sv" id="dwOk">Listo</button></div></div>
+  <div class="tb"><button id="dwCancel">Cancelar</button><button id="dwUndo">Deshacer</button><button class="sv" id="dwOk">Listo</button></div></div>
 <input type="file" accept="image/*" capture="environment" id="camera" hidden>
 <div class="toast" id="toast"></div>
 
@@ -204,195 +289,202 @@ const today=()=>new Date().toLocaleDateString('en-CA');
 const fmtD=d=>d?d.split('-').reverse().join('/'):'';
 const ORDER=['10113119','10113298','10113118'];
 const LBL={'':'Pendiente',OK:'Todo bien',COR:'Por corregir',CORR:'Corregido',NA:'No aplica'};
-const GROUPS=[['all','All'],['','Pendiente'],['OK','Todo bien'],['COR','Por corregir'],['CORR','Corregido'],['NA','No aplica']];
+const GROUPS=[['all','Todas'],['','Pendientes'],['COR','Por corregir'],['CORR','Corregidas'],['OK','Todo bien'],['NA','No aplica']];
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}};
 const api=()=>ls('apiUrl')||API_URL;
 const mec=()=>ls('mecanico');
 const src=v=>v&&!String(v).startsWith('data:')?`https://drive.google.com/thumbnail?id=${v}&sz=w1000`:v;
 const isDone=r=>r&&!r.borrar&&(r.estado==='OK'||r.estado==='CORR'||r.estado==='NA');
 const stOf=id=>{const r=REG[id];return r&&!r.borrar&&r.estado||''};
-const pct=x=>(x*100).toFixed(1)+'%';
+const pct=x=>Math.round(x*1000)/10+'%';
 const allT=e=>e.grupos.flatMap(g=>g.t.map(t=>({t,g:g.n})));
-function stats(list){let d=0;list.forEach(x=>{if(isDone(REG[x.t[0]]))d++});return{n:list.length,d,p:list.length?d/list.length:0}}
+const gT=g=>g.t.map(t=>({t}));
+function stats(list){let d=0;const c={'':0,OK:0,COR:0,CORR:0,NA:0};list.forEach(x=>{const s=stOf(x.t[0]);c[s]++;if(isDone(REG[x.t[0]]))d++});c.all=list.length;return{n:list.length,d,p:list.length?d/list.length:0,c}}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2400)}
+const CH='<span class="chev">»</span>';
 const IC={
- menu:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>',
+ menu:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h12v2H3z"/></svg>',
  back:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg>',
- chev:'<svg class="chev" viewBox="0 0 24 24" fill="currentColor"><path d="M8.6 16.6 13.2 12 8.6 7.4 10 6l6 6-6 6z"/></svg>',
+ arrow:'<svg class="arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M8.6 16.6 13.2 12 8.6 7.4 10 6l6 6-6 6z"/></svg>',
  cam:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 2 7.17 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3.17L15 2H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/></svg>',
  pen:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>',
- edit:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>',
- crane:'<svg viewBox="0 0 24 24" fill="#455a64"><path d="M3 21h8v-2H9V9h2l8 4v2h-2v2h4v-4.6L12 7.5V5h-1L3 9v2h2v8H3v2zm4-2v-8h0v8z"/></svg>',
- search:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.5 6.5 0 1 0 9.5 16a6.47 6.47 0 0 0 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>'};
+ search:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.5 6.5 0 1 0 9.5 16a6.47 6.47 0 0 0 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>',
+ ok:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>',
+ warn:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>',
+ na:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM4 12a8 8 0 0 1 12.9-6.32L5.68 16.9A7.95 7.95 0 0 1 4 12zm8 8c-1.85 0-3.55-.63-4.9-1.68L18.32 7.1A7.95 7.95 0 0 1 20 12a8 8 0 0 1-8 8z"/></svg>'};
+const foot=()=>`<div class="foot"><svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 60 L0 48 L70 40 L120 22 L150 30 L190 8 L232 30 L270 24 L330 42 L400 36 L400 60Z" fill="#DADAD6"/><path d="M190 8 L206 18 L198 17 L192 22 L185 16 L178 19Z" fill="#fff" opacity=".8"/></svg><img src="img/logo.png" alt="Pantaleon"><div>UN SOLO EQUIPO HACIA LA CIMA</div></div>`;
 
 // ================= Navegación =================
 let NAV=[{v:'home'}];const cur=()=>NAV[NAV.length-1];
 function go(v){NAV.push(v);render();scrollTo(0,0)}
-function back(){if(NAV.length>1){NAV.pop();render();scrollTo(0,0)}}
-addEventListener('popstate',()=>{});
-function header(title,canBack){$('#title').textContent=title;$('#navBtn').innerHTML=canBack?IC.back:IC.menu;$('#navBtn').onclick=canBack?back:()=>openDrawer()}
-function render(){const v=cur();$('#bbar').classList.add('hide');
-  ({home:vHome,inf:vInforme,list:vList,task:vTask,infEdit:vInfEdit,bit:vBit})[v.v](v)}
+function back(){if(NAV.length>1){NAV.pop();FORM=null;render();scrollTo(0,0)}}
+function header(title,sub,canBack){$('#title').innerHTML=esc(title)+(sub?`<small>${esc(sub)}</small>`:'');$('#navBtn').innerHTML=canBack?IC.back:IC.menu;$('#navBtn').onclick=canBack?back:openDrawer}
+function render(){$('#bbar').classList.add('hide');const v=cur();({home:vHome,inf:vEquipo,list:vList,task:vTask,infEdit:vInfEdit,bit:vBit})[v.v](v)}
 
-// ================= Vista: Equipos =================
-function vHome(){header('Tareas Reparación Maquinaria',false);
-  let h='';
-  for(const k of ORDER){const e=DATA[k],s=stats(allT(e)),inf=REG['INF-'+k]||{};
-    h+=`<div class="deck" data-eq="${k}"><div class="thumb" style="${inf.imagen?`background-image:url('${src(inf.imagen)}')`:''}">${inf.imagen?'':IC.crane}</div>
-    <div style="flex:1;min-width:0"><div class="t1">${e.equipo}</div><div class="t2">Grúa Terex ${e.modelo} · Serie ${e.serie}</div>
-    <div class="t3"><div class="mini"><i style="width:${pct(s.p)}"></i></div><span class="pct">${pct(s.p)}</span><span style="color:#777">${esc(inf.estatus||'EN PROCESO')}</span></div></div>${IC.chev}</div>`}
-  $('#main').innerHTML=h;
-  $$('.deck').forEach(d=>d.onclick=()=>go({v:'inf',eq:d.dataset.eq}));
+// ================= Inicio: flota =================
+function vHome(){header('Tareas de Reparación','Temporada 2026-2027',false);
+  const all=ORDER.flatMap(k=>allT(DATA[k])),s=stats(all);
+  let h=`<section class="hero" style="background-image:url(img/cima.jpg)"><div class="k">Maquinaria industrial</div>
+   <h2>${CH}REPARACIÓN <span class="o">GRÚAS TEREX</span></h2><p>Seguimiento diario de la reparación, tarea por tarea.</p></section>
+   <div class="kpis"><div class="kpi"><b class="o">${pct(s.p)}</b><span>Avance general</span></div><div class="kpi"><b>${s.d}</b><span>Terminadas</span></div>
+   <div class="kpi"><b>${s.c.COR}</b><span>Por corregir</span></div><div class="kpi"><b>${s.c['']}</b><span>Pendientes</span></div></div>
+   <div class="sh"><h3>${CH}Equipos</h3></div>`;
+  ORDER.forEach((k,i)=>{const e=DATA[k],st=stats(allT(e)),inf=REG['INF-'+k]||{};
+    h+=`<div class="card eq" data-eq="${k}">${inf.imagen?`<div class="thumb" style="background-image:url('${src(inf.imagen)}')"></div>`:`<div class="num ${i%2?'n':''}">${i+1}</div>`}
+    <div class="tx"><div class="t1">${e.equipo}</div><div class="t2">Grúa Terex ${e.modelo} · Serie ${e.serie}</div><div class="bar"><i style="width:${pct(st.p)}"></i></div></div>
+    <div class="pc"><b>${pct(st.p)}</b><small>${esc(inf.estatus||'En proceso')}</small></div></div>`});
+  $('#main').innerHTML=h+foot();
+  $$('.eq').forEach(d=>d.onclick=()=>go({v:'inf',eq:d.dataset.eq}));
 }
 
-// ================= Vista: Informe del equipo (detalle) =================
-function vInforme({eq}){const e=DATA[eq],inf=REG['INF-'+eq]||{},all=allT(e),s=stats(all);
-  header(`${e.equipo} · ${e.modelo}`,true);
-  const cnt={};GROUPS.forEach(([k])=>cnt[k]=0);all.forEach(x=>{cnt[stOf(x.t[0])]++});cnt.all=all.length;
-  const falt=e.grupos.filter(g=>stats(g.t.map(t=>({t}))).p<1).map(g=>g.n);
-  const F=(l,v)=>`<div class="fld"><div class="lbl">${l}</div><div class="val">${esc(v)||'—'}</div></div>`;
-  let h=`<div class="hero" style="${inf.imagen?`background-image:url('${src(inf.imagen)}')`:''}">${inf.imagen?'':'Sin IMAGEN_MAQUINARIA'}</div>
-  <div class="links" style="padding-top:8px"><button class="lnk" id="editInf">EDITAR INFORME</button></div>
-  <div class="sec">${F('ELEMENTO_ESPECIFICO',e.equipo)}${F('EQUIPO',`Grúa Terex ${e.modelo} · Serie ${e.serie}`)}${F('HOROMETRO',inf.horometro)}
-  ${F('ESTATUS_INFORME',inf.estatus||'EN PROCESO')}${F('TIPO_INSPECCION',inf.tipo||'Reparación')}${F('FECHA_INSPECCION',fmtD(inf.fechaInsp))}
-  ${F('FICHA_TECNICO_CCAM',inf.fichaCCAM)}${F('TECNICO_CCAM',inf.tecnicoCCAM)}</div>
-  <div class="sec" style="padding-bottom:0"><div class="lbl">AVANCE DE REPARACIÓN</div></div>
-  <div class="big"><div class="bar"><i style="width:${pct(s.p)}"></i></div><span class="pct">${pct(s.p)}</span></div>
-  <div class="sec" style="padding-bottom:0"><div class="lbl">INFORMACIÓN TAREAS REPARACIÓN</div></div>
-  <div class="box">${falt.length?`<b>SISTEMAS QUE FALTAN POR EVALUAR:</b><br>${falt.map(x=>'• '+esc(x)).join('<br>')}`:'<b>Todos los sistemas evaluados ✔</b>'}</div>
-  <div class="card"><div class="ch">TAREAS REPARACIÓN MAQUINARIA</div>
-  ${GROUPS.map(([k,l])=>`<div class="row" data-f="${k}">${k==='all'?'':`<span class="dot c-${k}"></span>`}${l}<span class="r"><span class="n">${cnt[k]}</span>${IC.chev}</span></div>`).join('')}</div>
-  <div class="links"><button class="lnk" id="viewAll">View (${all.length})</button></div>
-  <div class="card"><div class="ch">AVANCE POR SISTEMA</div>
-  ${e.grupos.map((g,i)=>{const gs=stats(g.t.map(t=>({t})));return `<div class="row" data-g="${i}" style="font-size:15px"><span style="flex:1">${esc(g.n)}</span><span class="r"><div class="mini" style="width:70px"><i style="width:${pct(gs.p)}"></i></div><span class="pct" style="min-width:50px;text-align:right;font-size:14px">${pct(gs.p)}</span>${IC.chev}</span></div>`}).join('')}</div>
-  <div class="card"><div class="row" id="bit">BITÁCORA DIARIA<span class="r">${IC.chev}</span></div></div>`;
-  $('#main').innerHTML=h;
-  $('#editInf').onclick=()=>go({v:'infEdit',eq});
+// ================= Equipo: ruta a la cima =================
+function vEquipo({eq}){const e=DATA[eq],inf=REG['INF-'+eq]||{},all=allT(e),s=stats(all);
+  header(`${e.equipo}`,`Grúa Terex ${e.modelo}`,true);
+  const falt=e.grupos.filter(g=>stats(gT(g)).p<1);
+  const top=Math.max(4,Math.min(96,100-s.p*100));
+  let h=`<section class="hero" style="background-image:url('${inf.imagen?src(inf.imagen):'img/atardecer.jpg'}')">
+    <button class="edit" id="editInf">${IC.pen} Ficha</button>
+    <div class="k">Grúa Terex ${e.modelo} · Serie ${e.serie}</div><h2>${CH}${e.equipo}</h2><p>${esc(inf.estatus||'EN PROCESO')} · ${esc(inf.tipo||'Reparación')}</p></section>
+   <div class="kpis"><div class="kpi"><b class="o">${pct(s.p)}</b><span>Avance</span></div><div class="kpi"><b>${s.c['']}</b><span>Pendientes</span></div>
+    <div class="kpi"><b>${s.c.COR}</b><span>Por corregir</span></div><div class="kpi"><b>${s.c.CORR}</b><span>Corregidas</span></div></div>
+   <div class="sh"><h3>${CH}Ruta a la cima</h3></div>
+   <div class="card ruta"><div class="mt"><img src="img/ruta.png" alt=""><div class="fl" style="top:${top}%"><span>${pct(s.p)}</span></div></div>
+    <div class="st"><div><span class="num n" style="width:26px;height:26px;font-size:12px;border-width:2px">1</span>Enfoque<b>${s.n} tareas</b></div>
+     <div><span class="num" style="width:26px;height:26px;font-size:12px;border-width:2px">2</span>Ejecución<b>${s.d+s.c.COR} trabajadas</b></div>
+     <div><span class="num n" style="width:26px;height:26px;font-size:12px;border-width:2px">3</span>Seguimiento<b>${s.c.COR} por corregir</b></div>
+     <div><span class="num f" style="width:26px;height:26px;font-size:12px;border-width:2px">4</span>Logro<b style="color:var(--or)">${s.d} listas</b></div></div></div>
+   ${falt.length?`<div class="falta"><b>${CH}SISTEMAS QUE FALTAN POR EVALUAR (${falt.length})</b>${falt.map(g=>`<span>${esc(g.n)}</span>`).join('')}</div>`:`<div class="falta"><b>${CH}CIMA ALCANZADA</b>Todos los sistemas evaluados.</div>`}
+   <div class="sh"><h3>${CH}Estado de tareas</h3><button id="viewAll">Ver todas (${s.n})</button></div>
+   <div class="estado">${[['','Pendientes'],['COR','Por corregir'],['CORR','Corregidas'],['OK','Todo bien'],['NA','No aplica'],['all','Todas']].map(([k,l])=>`<button class="est ${k||'P'} ${k}" data-f="${k}"><b>${s.c[k]}</b><span>${l}</span></button>`).join('')}</div>
+   <div class="sh"><h3>${CH}Avance por sistema</h3></div>
+   <div class="card">${e.grupos.map((g,i)=>{const gs=stats(gT(g)),done=gs.p>=1;return `<div class="step" data-g="${i}"><span class="num ${done?'f':(i%2?'n':'')}">${i+1}</span>
+     <div class="tx"><div class="t1">${esc(g.n)}</div><div class="t2">${gs.d} de ${gs.n} tareas${gs.c.COR?` · ${gs.c.COR} por corregir`:''}</div><div class="bar"><i style="width:${pct(gs.p)}"></i></div></div>
+     <span class="p ${done?'ok':''}">${pct(gs.p)}</span>${IC.arrow}</div>`}).join('')}</div>
+   <div class="sh"><h3>${CH}Ficha del equipo</h3><button id="editInf2">Editar</button></div>
+   <div class="card ficha">${[['Elemento específico',e.equipo],['Horómetro',inf.horometro],['Estatus informe',inf.estatus||'EN PROCESO'],['Tipo inspección',inf.tipo||'Reparación'],['Fecha inspección',fmtD(inf.fechaInsp)],['Ficha técnico CCAM',inf.fichaCCAM],['Técnico CCAM',inf.tecnicoCCAM],['Serie',e.serie]].map(([l,v])=>`<div><small>${l}</small><span>${esc(v)||'—'}</span></div>`).join('')}</div>
+   <div class="card"><div class="step" id="bit"><span class="num nf">✓</span><div class="tx"><div class="t1">Bitácora diaria</div><div class="t2">Lo trabajado día a día, con fotos</div></div>${IC.arrow}</div></div>`;
+  $('#main').innerHTML=h+foot();
+  $('#editInf').onclick=$('#editInf2').onclick=()=>go({v:'infEdit',eq});
   $('#viewAll').onclick=()=>go({v:'list',eq,f:'all'});
   $('#bit').onclick=()=>go({v:'bit',eq});
   $$('[data-f]').forEach(r=>r.onclick=()=>go({v:'list',eq,f:r.dataset.f}));
   $$('[data-g]').forEach(r=>r.onclick=()=>go({v:'list',eq,f:'all',g:+r.dataset.g}));
 }
 
-// ================= Vista: Tabla de tareas agrupada por sistema =================
+// ================= Lista de tareas =================
 function vList(v){const e=DATA[v.eq];
-  const name=v.g!=null?e.grupos[v.g].n:GROUPS.find(x=>x[0]===v.f)[1];
+  const title=v.g!=null?e.grupos[v.g].n:'Tareas';
   const vis=x=>(v.f==='all'||stOf(x.t[0])===v.f)&&(!v.q||(x.t[1]+' '+x.t[2]+' '+x.g).toLowerCase().includes(v.q.toLowerCase()));
-  const draw=()=>{let h='',n=0;
-    e.grupos.forEach((g,gi)=>{if(v.g!=null&&gi!==v.g)return;const rows=g.t.map(t=>({t,g:g.n})).filter(vis);if(!rows.length)return;n+=rows.length;
-      const gs=stats(g.t.map(t=>({t})));
-      h+=`<div class="gh"><b>${esc(g.n)}</b><span>${gs.d}/${gs.n} · ${pct(gs.p)}</span></div>`;
-      rows.forEach(({t})=>{const r=REG[t[0]],st=stOf(t[0]),ph=r&&!r.borrar&&(r.fotoDespues||r.foto);
-        h+=`<div class="tr" data-id="${t[0]}"><div class="tx"><div class="d">${esc(t[1])}</div><div class="s">${esc(t[2])} · ${esc(t[3])}${r&&r.fecha&&st?' · '+fmtD(r.fecha):''}</div></div>${ph?`<div class="ph" style="background-image:url('${src(ph)}')"></div>`:''}<span class="st s-${st}">${LBL[st]}</span></div>`})});
-    $('#rows').innerHTML=h||'<div class="empty">Sin tareas</div>';
-    $('#title').textContent=`${name} (${n})`;
-    $$('.tr').forEach(r=>r.onclick=()=>go({v:'task',eq:v.eq,id:r.dataset.id}));};
-  header(name,true);
-  $('#main').innerHTML=`<div class="search">${IC.search}<input type="search" id="q" placeholder="Buscar" value="${esc(v.q||'')}"></div><div id="rows"></div>`;
-  $('#q').oninput=ev=>{v.q=ev.target.value;draw()};draw();
+  header(title,`${e.equipo} · Grúa Terex ${e.modelo}`,true);
+  $('#main').innerHTML=`<div class="search">${IC.search}<input type="search" id="q" placeholder="Buscar tarea o componente" value="${esc(v.q||'')}"></div>
+   <div class="filt">${GROUPS.map(([k,l])=>`<button data-k="${k}" class="${v.f===k?'on':''}">${l}</button>`).join('')}</div><div id="rows"></div>`;
+  const draw=()=>{let h='';
+    e.grupos.forEach((g,gi)=>{if(v.g!=null&&gi!==v.g)return;const rows=g.t.map(t=>({t,g:g.n})).filter(vis);if(!rows.length)return;const gs=stats(gT(g));
+      h+=`<div class="gh"><b>${esc(g.n)}</b><span>${gs.d}/${gs.n}</span><em>${pct(gs.p)}</em></div>`;
+      rows.forEach(({t})=>{const r=REG[t[0]],st=stOf(t[0]),ph=st&&(r.fotoDespues||r.foto);
+        h+=`<div class="tr" data-id="${t[0]}"><span class="dot c-${st}"></span><div class="tx"><div class="d">${esc(t[1])}</div><div class="s">${esc(t[2])} · ${esc(t[3])}${st&&r.fecha?' · '+fmtD(r.fecha):''}</div></div>${ph?`<div class="ph" style="background-image:url('${src(ph)}')"></div>`:''}<span class="tag t-${st}">${LBL[st]}</span></div>`})});
+    $('#rows').innerHTML=h||'<div class="empty">No hay tareas con este filtro.</div>';
+    $$('.tr').forEach(r=>r.onclick=()=>go({v:'task',eq:v.eq,id:r.dataset.id}))};
+  $('#q').oninput=ev=>{v.q=ev.target.value;draw()};
+  $$('.filt button').forEach(b=>b.onclick=()=>{v.f=b.dataset.k;$$('.filt button').forEach(x=>x.classList.toggle('on',x===b));draw()});
+  draw();
 }
 
-// ================= Vista: Formulario de tarea (estilo AppSheet) =================
+// ================= Formulario de tarea =================
 let FORM=null;
 function findTask(id){for(const e of Object.values(DATA))for(const g of e.grupos)for(const t of g.t)if(t[0]===id)return{e,g,t}}
 function vTask(v){const {e,g,t}=findTask(v.id);
   if(!FORM||FORM.id!==v.id){const r=(REG[v.id]&&!REG[v.id].borrar)?REG[v.id]:{};
     FORM={id:v.id,estado:r.estado||'',foto:r.foto||'',fotoDespues:r.fotoDespues||'',obs:r.obs||'',fecha:r.fecha||today(),fechaCorr:r.fechaCorr||today(),mecanico:r.mecanico||mec(),existe:!!r.estado}}
-  header(t[0],true);
+  header('Registrar tarea',`${e.equipo} · ${t[0]}`,true);
   const F=FORM,sel=F.estado==='CORR'?'COR':F.estado;
-  let h=`<div class="form">
-  <div class="f"><div class="lbl">¿FECHA EN QUE EL TALLER REALIZÓ LA TAREA? <span class="req">*</span></div><input type="date" class="inp" id="fFecha" value="${F.fecha}"></div>
-  <div class="f"><div class="lbl">SISTEMA</div><div class="inp ro">${esc(g.n)}</div></div>
-  <div class="f"><div class="lbl">DESCRIPCION_TAREA</div><div class="inp ro" style="line-height:1.35">${esc(t[1])}</div></div>
-  <div class="f"><div class="lbl">COMPONENTE</div><div class="inp ro">${esc(t[2])}</div></div>
-  <div class="f"><div class="lbl">ORIGEN_TAREA</div><div class="inp ro">${esc(t[3])}</div></div>
-  <div class="f"><div class="lbl">RESULTADO_TAREA <span class="req">*</span></div><div class="selw"><select class="inp" id="fEst">
-    <option value="">Seleccione…</option><option value="OK" ${sel==='OK'?'selected':''}>Todo bien</option><option value="COR" ${sel==='COR'?'selected':''}>Requiere corrección</option><option value="NA" ${sel==='NA'?'selected':''}>No aplica</option></select></div></div>`;
-  if(sel==='OK')h+=photoField('foto','IMAGEN_TAREA',true);
-  if(sel==='COR'){h+=photoField('foto','IMAGEN_HALLAZGO (ANTES)',true);
-    h+=`<div class="f"><div class="lbl">CORRECCIÓN A REALIZAR</div><textarea class="inp" id="fObs" placeholder="Describa lo que se debe corregir">${esc(F.obs)}</textarea></div>
-    <div class="subt">Corrección realizada</div>
-    <div class="f"><div class="lbl">FECHA_CORRECCION</div><input type="date" class="inp" id="fFechaCorr" value="${F.fechaCorr}"></div>`;
-    h+=photoField('fotoDespues','IMAGEN_CORREGIDO',true,'La tarea queda "Por corregir" hasta subir esta foto.')}
-  if(sel==='NA')h+=photoField('foto','IMAGEN_TAREA',true)+`<div class="f"><div class="lbl">MOTIVO NO APLICA</div><textarea class="inp" id="fObs">${esc(F.obs)}</textarea></div>`;
-  if(sel==='OK')h+=`<div class="f"><div class="lbl">OBSERVACIONES</div><textarea class="inp" id="fObs">${esc(F.obs)}</textarea></div>`;
-  h+=`<div class="f"><div class="lbl">MECANICO <span class="req">*</span></div><input class="inp" id="fMec" value="${esc(F.mecanico)}" placeholder="Nombre y apellido"></div>
-  <div class="err" id="err"></div>
-  ${F.existe?'<button class="lnk" id="fDel" style="color:#c62828">BORRAR REGISTRO</button>':''}</div>`;
+  let h=`<div class="info"><div class="k">${esc(g.n)}</div><h2>${esc(t[1])}</h2><div class="m"><span>${esc(t[2])}</span><span>${esc(t[3])}</span>${F.existe?`<span>${LBL[F.estado]}</span>`:''}</div></div>
+  <div class="fs"><h4>${CH}Resultado</h4>
+   <div class="seg">${[['OK','Todo bien',IC.ok],['COR','Corregir',IC.warn],['NA','No aplica',IC.na]].map(([k,l,i])=>`<button class="${k} ${sel===k?'on':''}" data-st="${k}">${i}${l}</button>`).join('')}</div></div>`;
+  if(sel){
+    h+=`<div class="fs"><h4>${CH}${sel==='COR'?'Hallazgo':'Evidencia'}</h4>
+     <div class="f"><div class="lbl">Fecha en que el taller realizó la tarea <span class="req">*</span></div><input type="date" class="inp" id="fFecha" value="${F.fecha}"></div>
+     ${photoField('foto',sel==='COR'?'Foto del hallazgo (antes)':'Foto de la tarea',true)}
+     <div class="f"><div class="lbl">${sel==='COR'?'Corrección a realizar':sel==='NA'?'Motivo por el que no aplica <span class="req">*</span>':'Observaciones'}</div><textarea class="inp" id="fObs" placeholder="${sel==='COR'?'Describa lo que se debe corregir':''}">${esc(F.obs)}</textarea></div></div>`;
+    if(sel==='COR')h+=`<div class="fs"><h4>${CH}Corrección realizada</h4>
+     <div class="f"><div class="lbl">Fecha de corrección</div><input type="date" class="inp" id="fFechaCorr" value="${F.fechaCorr}"></div>
+     ${photoField('fotoDespues','Foto ya corregido',true,'Sin esta foto la tarea queda "Por corregir" y no suma al avance.')}</div>`;
+    h+=`<div class="fs"><h4>${CH}Responsable</h4><div class="f"><div class="lbl">Mecánico <span class="req">*</span></div><input class="inp" id="fMec" value="${esc(F.mecanico)}" placeholder="Nombre y apellido"></div></div>`}
+  h+=`<div class="err" id="err"></div>${F.existe?'<button class="del" id="fDel">Borrar registro de esta tarea</button>':''}`;
   $('#main').innerHTML=h;
-  $('#fEst').onchange=ev=>{keep();F.estado=ev.target.value==='COR'&&F.fotoDespues?'CORR':ev.target.value;vTask(v)};
+  $$('[data-st]').forEach(b=>b.onclick=()=>{keep();const k=b.dataset.st;F.estado=k==='COR'&&F.fotoDespues?'CORR':k;vTask(v)});
   bindPhotos(()=>vTask(v));
-  if($('#fDel'))$('#fDel').onclick=async()=>{if(!confirm('¿Borrar el registro de esta tarea?'))return;await put({id:v.id,borrar:true,estado:'',pend:true,ts:Date.now()});FORM=null;toast('Registro borrado');back();sync()};
-  showBar(()=>{FORM=null;back()},saveTask);
+  if($('#fDel'))$('#fDel').onclick=async()=>{if(!confirm('¿Borrar el registro de esta tarea?'))return;await put({id:v.id,borrar:true,estado:'',pend:true,ts:Date.now()});toast('Registro borrado');back();sync()};
+  showBar(back,saveTask);
 }
 function photoField(key,label,req,help){const v=FORM[key];
-  return `<div class="f"><div class="lbl">${label}${req?' <span class="req">*</span>':''}</div><div class="photo">
-  <div class="pv" style="${v?`background-image:url('${src(v)}')`:''}">${v?`<button class="x" data-clear="${key}">×</button>`:'Sin imagen'}</div>
-  <div class="act"><button data-cam="${key}">${IC.cam} Photo</button><button data-draw="${key}">${IC.pen} Draw</button></div></div>${help?`<div class="help">${help}</div>`:''}</div>`}
+  return `<div class="f"><div class="lbl">${label}${req?' <span class="req">*</span>':''}</div><div class="photo ${v?'has':''}">
+  <div class="pv" style="${v?`background-image:url('${src(v)}')`:''}">${v?`<button class="x" data-clear="${key}">×</button>`:`${IC.cam}<span>Toque “Tomar foto”</span>`}</div>
+  <div class="act"><button data-cam="${key}">${IC.cam} Tomar foto</button><button data-draw="${key}">${IC.pen} Marcar</button></div></div>${help?`<div class="help">${help}</div>`:''}</div>`}
 let CAMKEY=null,AFTER=null;
 function bindPhotos(after){AFTER=after;
   $$('[data-cam]').forEach(b=>b.onclick=()=>{keep();CAMKEY=b.dataset.cam;$('#camera').value='';$('#camera').click()});
   $$('[data-clear]').forEach(b=>b.onclick=()=>{keep();FORM[b.dataset.clear]='';if(b.dataset.clear==='fotoDespues'&&FORM.estado==='CORR')FORM.estado='COR';after()});
   $$('[data-draw]').forEach(b=>b.onclick=()=>{keep();const k=b.dataset.draw,v=FORM[k];
-    if(!v)return toast('Primero tome la foto');if(!String(v).startsWith('data:'))return toast('Para dibujar, tome la foto de nuevo');openDraw(v,out=>{FORM[k]=out;after()})});
+    if(!v)return toast('Primero tome la foto');if(!String(v).startsWith('data:'))return toast('Para marcar, tome la foto de nuevo');openDraw(v,out=>{FORM[k]=out;after()})});
 }
 $('#camera').onchange=async ev=>{const f=ev.target.files[0];if(!f||!CAMKEY)return;
   try{FORM[CAMKEY]=await compress(f);if(CAMKEY==='fotoDespues'&&FORM.estado==='COR')FORM.estado='CORR';AFTER&&AFTER()}catch(e){toast('No se pudo leer la foto')}};
-function keep(){const g=id=>$(id)&&$(id).value;if($('#fFecha'))FORM.fecha=g('#fFecha');if($('#fFechaCorr'))FORM.fechaCorr=g('#fFechaCorr');if($('#fObs'))FORM.obs=g('#fObs').trim();if($('#fMec'))FORM.mecanico=g('#fMec').trim();
+function keep(){const g=id=>$(id)&&$(id).value;if(!FORM)return;if($('#fFecha'))FORM.fecha=g('#fFecha');if($('#fFechaCorr'))FORM.fechaCorr=g('#fFechaCorr');if($('#fObs'))FORM.obs=g('#fObs').trim();if($('#fMec'))FORM.mecanico=g('#fMec').trim();
   ['#iHor','#iFicha','#iTec','#iFecha','#iEst'].forEach(s=>{if($(s))FORM[$(s).dataset.k]=$(s).value.trim()})}
-async function saveTask(){keep();const F=FORM,err=m=>{$('#err').textContent=m;$('#err').scrollIntoView({block:'center'})};
+async function saveTask(){keep();const F=FORM,err=m=>{$('#err').textContent=m;$('#err').scrollIntoView({block:'center',behavior:'smooth'})};
+  if(!F.estado)return err('Seleccione el resultado: Todo bien, Corregir o No aplica.');
   if(!F.fecha)return err('Indique la fecha en que el taller realizó la tarea.');
-  if(!F.estado)return err('Seleccione el RESULTADO_TAREA.');
-  if(!F.foto)return err(F.estado==='OK'||F.estado==='NA'?'Tome la IMAGEN_TAREA: es obligatoria.':'Tome la IMAGEN_HALLAZGO: es obligatoria.');
+  if(!F.foto)return err('La foto es obligatoria. Toque “Tomar foto”.');
   if(F.estado==='NA'&&!F.obs)return err('Escriba el motivo por el que no aplica.');
   if(!F.mecanico)return err('Escriba el nombre del mecánico.');
-  const rec={id:F.id,estado:F.estado,fecha:F.fecha,mecanico:F.mecanico,obs:F.obs,foto:F.foto,
-    fotoDespues:(F.estado==='COR'||F.estado==='CORR')?F.fotoDespues:'',fechaCorr:(F.estado==='COR'||F.estado==='CORR')?F.fechaCorr:'',pend:true,ts:Date.now()};
+  const cor=F.estado==='COR'||F.estado==='CORR';
+  const rec={id:F.id,estado:F.estado,fecha:F.fecha,mecanico:F.mecanico,obs:F.obs,foto:F.foto,fotoDespues:cor?F.fotoDespues:'',fechaCorr:cor?F.fechaCorr:'',pend:true,ts:Date.now()};
   ls('mecanico',F.mecanico);
   try{await put(rec)}catch(e){return err('No se pudo guardar: memoria del teléfono llena.')}
-  FORM=null;toast(F.estado==='COR'?'Guardado · queda Por corregir':'Guardado ✔');back();sync();
+  toast(F.estado==='COR'?'Guardado · queda por corregir':'Guardado ✔');back();sync();
 }
 
-// ================= Vista: editar informe del equipo =================
+// ================= Ficha del equipo =================
 function vInfEdit({eq}){const e=DATA[eq],inf=REG['INF-'+eq]||{};
   if(!FORM||FORM.id!=='INF-'+eq)FORM={id:'INF-'+eq,imagen:inf.imagen||'',horometro:inf.horometro||'',estatus:inf.estatus||'EN PROCESO',tipo:'Reparación',fechaInsp:inf.fechaInsp||today(),fichaCCAM:inf.fichaCCAM||'',tecnicoCCAM:inf.tecnicoCCAM||''};
-  header('Informe '+e.equipo,true);const F=FORM;
-  $('#main').innerHTML=`<div class="form">${photoField('imagen','IMAGEN_MAQUINARIA',true)}
-  <div class="f"><div class="lbl">ELEMENTO_ESPECIFICO</div><div class="inp ro">${e.equipo}</div></div>
-  <div class="f"><div class="lbl">HOROMETRO</div><div class="inp num"><input id="iHor" data-k="horometro" inputmode="decimal" value="${esc(F.horometro)}" placeholder="0"><button id="hMin">−</button><button id="hMas">+</button></div></div>
-  <div class="f"><div class="lbl">ESTATUS_INFORME</div><div class="selw"><select class="inp" id="iEst" data-k="estatus">${['EN PROCESO','FINALIZADO'].map(x=>`<option ${F.estatus===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
-  <div class="f"><div class="lbl">TIPO_INSPECCION</div><div class="inp ro">Reparación</div></div>
-  <div class="f"><div class="lbl">FECHA_INSPECCION</div><input type="date" class="inp" id="iFecha" data-k="fechaInsp" value="${F.fechaInsp}"></div>
-  <div class="f"><div class="lbl">FICHA_TECNICO_CCAM</div><input class="inp" id="iFicha" data-k="fichaCCAM" inputmode="numeric" value="${esc(F.fichaCCAM)}"></div>
-  <div class="f"><div class="lbl">TECNICO_CCAM</div><input class="inp" id="iTec" data-k="tecnicoCCAM" value="${esc(F.tecnicoCCAM)}"></div></div>`;
+  header('Ficha del equipo',`${e.equipo} · Grúa Terex ${e.modelo}`,true);const F=FORM;
+  $('#main').innerHTML=`<div class="fs"><h4>${CH}Imagen del equipo</h4>${photoField('imagen','Imagen maquinaria',true)}</div>
+  <div class="fs"><h4>${CH}Datos del informe</h4>
+  <div class="f"><div class="lbl">Elemento específico</div><input class="inp" value="${e.equipo}" readonly></div>
+  <div class="f"><div class="lbl">Horómetro</div><div class="num-in"><input id="iHor" data-k="horometro" inputmode="decimal" value="${esc(F.horometro)}" placeholder="0"><button id="hMin">−</button><button id="hMas">+</button></div></div>
+  <div class="f"><div class="lbl">Estatus del informe</div><div class="selw"><select class="inp" id="iEst" data-k="estatus">${['EN PROCESO','FINALIZADO'].map(x=>`<option ${F.estatus===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
+  <div class="f"><div class="lbl">Fecha de inspección</div><input type="date" class="inp" id="iFecha" data-k="fechaInsp" value="${F.fechaInsp}"></div></div>
+  <div class="fs"><h4>${CH}CCAM</h4>
+  <div class="f"><div class="lbl">Ficha técnico CCAM</div><input class="inp" id="iFicha" data-k="fichaCCAM" inputmode="numeric" value="${esc(F.fichaCCAM)}"></div>
+  <div class="f"><div class="lbl">Técnico CCAM</div><input class="inp" id="iTec" data-k="tecnicoCCAM" value="${esc(F.tecnicoCCAM)}"></div></div>`;
   const step=d=>{const i=$('#iHor');i.value=Math.max(0,(parseFloat(i.value)||0)+d)};
   $('#hMin').onclick=()=>step(-1);$('#hMas').onclick=()=>step(1);
   bindPhotos(()=>vInfEdit({eq}));
-  showBar(()=>{FORM=null;back()},async()=>{keep();if(!FORM.imagen)return toast('Tome la IMAGEN_MAQUINARIA: es obligatoria');await put({...FORM,equipo:e.equipo,modelo:e.modelo,pend:true,ts:Date.now()});FORM=null;toast('Informe guardado ✔');back();sync()});
+  showBar(back,async()=>{keep();if(!FORM.imagen)return toast('La imagen del equipo es obligatoria');await put({...FORM,equipo:e.equipo,modelo:e.modelo,pend:true,ts:Date.now()});toast('Ficha guardada ✔');back();sync()});
 }
 
-// ================= Vista: bitácora diaria =================
-function vBit({eq}){const e=DATA[eq];header('Bitácora '+e.equipo,true);
+// ================= Bitácora diaria =================
+function vBit({eq}){const e=DATA[eq];header('Bitácora diaria',`${e.equipo} · Grúa Terex ${e.modelo}`,true);
   const idx={};allT(e).forEach(x=>idx[x.t[0]]=x);
   const regs=Object.values(REG).filter(r=>idx[r.id]&&!r.borrar&&r.estado).map(r=>({r,f:r.estado==='CORR'&&r.fechaCorr?r.fechaCorr:r.fecha})).sort((a,b)=>(b.f||'').localeCompare(a.f||'')||b.r.ts-a.r.ts);
-  if(!regs.length){$('#main').innerHTML='<div class="empty">Todavía no hay tareas registradas.</div>';return}
+  if(!regs.length){$('#main').innerHTML='<div class="empty">Todavía no hay tareas registradas.</div>'+foot();return}
   let h='',c='';
-  regs.forEach(({r,f})=>{if(f!==c){c=f;const n=regs.filter(x=>x.f===f).length;h+=`<div class="gh"><b>${fmtD(f)||'Sin fecha'}</b><span>${n} tareas</span></div>`}
+  regs.forEach(({r,f})=>{if(f!==c){c=f;h+=`<div class="gh"><b>${fmtD(f)||'Sin fecha'}</b><em>${regs.filter(x=>x.f===f).length} tareas</em></div>`}
     const x=idx[r.id],ph=r.fotoDespues||r.foto;
-    h+=`<div class="tr" data-id="${r.id}"><div class="tx"><div class="d">${esc(x.t[1])}</div><div class="s">${esc(x.g)} · ${esc(r.mecanico||'')}</div></div>${ph?`<div class="ph" style="background-image:url('${src(ph)}')"></div>`:''}<span class="st s-${r.estado}">${LBL[r.estado]}</span></div>`});
-  $('#main').innerHTML=h;$$('.tr').forEach(r=>r.onclick=()=>go({v:'task',eq,id:r.dataset.id}));
+    h+=`<div class="tr" data-id="${r.id}"><span class="dot c-${r.estado}"></span><div class="tx"><div class="d">${esc(x.t[1])}</div><div class="s">${esc(x.g)} · ${esc(r.mecanico||'')}</div></div>${ph?`<div class="ph" style="background-image:url('${src(ph)}')"></div>`:''}<span class="tag t-${r.estado}">${LBL[r.estado]}</span></div>`});
+  $('#main').innerHTML=h+foot();$$('.tr').forEach(r=>r.onclick=()=>go({v:'task',eq,id:r.dataset.id}));
 }
-
 function showBar(cancel,save){$('#bbar').classList.remove('hide');$('#bCancel').onclick=cancel;$('#bSave').onclick=save}
 
-// ================= Fotos: comprimir y dibujar =================
+// ================= Fotos =================
 function compress(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
   img.onload=()=>{const M=1280;let w=img.width,h=img.height;if(w>M||h>M){const k=M/Math.max(w,h);w=Math.round(w*k);h=Math.round(h*k)}
     const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.72))};
   img.onerror=rej;img.src=u})}
 function openDraw(dataUrl,done){const cv=$('#cv'),ctx=cv.getContext('2d'),img=new Image();let strokes=[],curS=null;
   img.onload=()=>{cv.width=img.width;cv.height=img.height;redraw();$('#draw').classList.add('on')};img.src=dataUrl;
-  function redraw(){ctx.drawImage(img,0,0);ctx.strokeStyle='#e53935';ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=Math.max(6,cv.width/120);
+  function redraw(){ctx.drawImage(img,0,0);ctx.strokeStyle='#FE6F17';ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=Math.max(6,cv.width/120);
     strokes.forEach(s=>{ctx.beginPath();s.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke()})}
   const pos=ev=>{const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)*cv.width/r.width,(ev.clientY-r.top)*cv.height/r.height]};
   cv.onpointerdown=ev=>{cv.setPointerCapture(ev.pointerId);curS=[pos(ev)];strokes.push(curS)};
@@ -404,16 +496,16 @@ function openDraw(dataUrl,done){const cv=$('#cv'),ctx=cv.getContext('2d'),img=ne
 }
 
 // ================= Menú =================
-function openDrawer(){$('#cfgMec').value=mec();$('#cfgUrl').value=api();$('#dMec').textContent=mec()||'Mecánico sin configurar';
-  $('#cfgInfo').textContent=api()?'Conectado a la hoja de Google.':'Sin enlace: los registros quedan solo en este teléfono.';$('#drawer').classList.add('on')}
+function openDrawer(){$('#cfgMec').value=mec();$('#dMec').textContent=mec()||'Mecánico sin configurar';
+  $('#cfgInfo').textContent=api()?'Conectado a la hoja de Google y a Drive.':'Sin conexión configurada.';$('#drawer').classList.add('on')}
 $('#drawer').onclick=e=>{if(e.target.id==='drawer')$('#drawer').classList.remove('on')};
-$$('[data-go]').forEach(b=>b.onclick=()=>{NAV=[{v:'home'}];$('#drawer').classList.remove('on');render()});
-$('#cfgSave').onclick=()=>{ls('mecanico',$('#cfgMec').value.trim());ls('apiUrl',$('#cfgUrl').value.trim());$('#drawer').classList.remove('on');toast('Guardado');sync(true)};
+$$('[data-go]').forEach(b=>b.onclick=()=>{NAV=[{v:'home'}];FORM=null;$('#drawer').classList.remove('on');render()});
+$('#cfgSave').onclick=()=>{ls('mecanico',$('#cfgMec').value.trim());$('#drawer').classList.remove('on');toast('Nombre guardado')};
 $('#dSync').onclick=()=>{$('#drawer').classList.remove('on');sync(true)};
 $('#dCsv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const rows=[['EQUIPO','MODELO','ID_TAREA','SISTEMA','DESCRIPCION_TAREA','COMPONENTE','ORIGEN_TAREA','ESTADO','FECHA','FECHA_CORRECCION','MECANICO','OBSERVACIONES','IMAGEN','IMAGEN_CORREGIDO']];
-  for(const k of ORDER){const e=DATA[k];e.grupos.forEach(g=>g.t.forEach(t=>{const r=(REG[t[0]]&&!REG[t[0]].borrar)?REG[t[0]]:{};
-    rows.push([e.equipo,e.modelo,t[0],g.n,t[1],t[2],t[3],LBL[r.estado||''],fmtD(r.fecha),fmtD(r.fechaCorr),r.mecanico||'',r.obs||'',r.foto?'SI':'NO',r.fotoDespues?'SI':'NO'])}))}
+  const rows=[['EQUIPO','MODELO','ID_TAREA','SISTEMA','DESCRIPCION_TAREA','COMPONENTE','ORIGEN_TAREA','ESTADO','FECHA','FECHA_CORRECCION','MECANICO','OBSERVACIONES','FOTO','FOTO_CORREGIDO']];
+  for(const k of ORDER){const e=DATA[k];e.grupos.forEach(g=>g.t.forEach(t=>{const st=stOf(t[0]),r=st?REG[t[0]]:{};
+    rows.push([e.equipo,e.modelo,t[0],g.n,t[1],t[2],t[3],LBL[st],fmtD(r.fecha),fmtD(r.fechaCorr),r.mecanico||'',r.obs||'',r.foto?'SI':'NO',r.fotoDespues?'SI':'NO'])}))}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}));a.download=`avance_gruas_${today()}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)};
 
 // ================= Sincronización con Google Sheets / Drive =================
@@ -422,7 +514,7 @@ function status(){const p=Object.values(REG).filter(r=>r.pend).length,b=$('#badg
   $('#syncBtn').classList.toggle('spin',SYNCING);
   if(p){b.textContent=p;b.classList.remove('hide','warn')}else if(!api()||ERR){b.textContent='!';b.classList.remove('hide');b.classList.add('warn')}else b.classList.add('hide')}
 async function sync(manual){const url=api();
-  if(!url){status();if(manual)toast('Configure el enlace de la hoja en el menú ☰');return}
+  if(!url){status();if(manual)toast('Sin conexión configurada');return}
   if(SYNCING)return;SYNCING=true;status();
   try{
     for(const r of Object.values(REG).filter(x=>x.pend)){
@@ -436,7 +528,7 @@ async function sync(manual){const url=api();
     for(const x of Object.values(srv)){const l=REG[x.id];if(!l||(!l.pend&&x.ts>=(l.ts||0)))await put({...x,pend:false})}
     for(const l of Object.values(REG))if(!l.pend&&!srv[l.id])await del(l.id);
     ERR='';if(manual)toast('Sincronizado ✔');
-  }catch(e){ERR=String(e.message||e);if(manual)toast('Sin conexión con la hoja; se subirá después')}
+  }catch(e){ERR=String(e.message||e);if(manual)toast('Sin conexión; se subirá después')}
   SYNCING=false;status();
   const v=cur().v;if(v!=='task'&&v!=='infEdit'&&!(document.activeElement&&document.activeElement.id==='q'))render();
 }
@@ -445,14 +537,13 @@ addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
 setInterval(()=>sync(),60000);
 
-// ================= Instalación y arranque =================
+// ================= Arranque =================
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 (async()=>{const t0=Date.now();
-  try{await openDB();await loadAll();render();status();
-    await Promise.race([sync(),new Promise(r=>setTimeout(r,6000))]);
-  }catch(e){$('#main').innerHTML='<div class="empty">Este navegador no permite guardar datos. Abra la app en Chrome o Safari.</div>'}
-  setTimeout(()=>{$('#splash').style.opacity=0;setTimeout(()=>$('#splash').remove(),400)},Math.max(0,1200-(Date.now()-t0)));
+  try{await openDB();await loadAll();render();status();await Promise.race([sync(),new Promise(r=>setTimeout(r,6000))])}
+  catch(e){$('#main').innerHTML='<div class="empty">Este navegador no permite guardar datos. Abra la app en Chrome o Safari.</div>'}
+  setTimeout(()=>{$('#splash').style.opacity=0;setTimeout(()=>$('#splash').remove(),500)},Math.max(0,1500-(Date.now()-t0)));
 })();
 </script>
 </body>
