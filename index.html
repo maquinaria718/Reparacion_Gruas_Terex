@@ -6,8 +6,8 @@
 <title>Reparación Maquinaria Industrial</title>
 <meta name="theme-color" content="#172A36">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icono-rmi-192.png">
+<link rel="apple-touch-icon" href="icono-rmi-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Reparación grúas">
@@ -126,7 +126,7 @@ main{max-width:780px;margin:auto;padding-bottom:120px}
 
 .falta{margin:0 14px 12px;background:var(--nv);color:#fff;border-radius:var(--r);padding:14px 16px;font-size:14px;line-height:1.6}
 .falta b{display:flex;align-items:center;font-size:12px;letter-spacing:1.5px;color:var(--or);margin-bottom:4px}
-.falta span{display:inline-block;background:rgba(255,255,255,.1);border-radius:12px;padding:2px 10px;margin:3px 4px 0 0;font-size:13px}
+.falta>span{display:inline-block;background:rgba(255,255,255,.1);border-radius:12px;padding:2px 10px;margin:3px 4px 0 0;font-size:13px}
 
 .ficha{display:grid;grid-template-columns:1fr 1fr;gap:0}
 .ficha div{padding:11px 16px;border-top:1px solid #EEEEEA}
@@ -218,6 +218,18 @@ textarea.inp{min-height:84px;resize:vertical}
 .gsel{margin:0 14px 8px;font-size:14px;display:flex;align-items:center;gap:6px}.gsel button{margin-left:auto;background:none;border:0;color:var(--or);font-weight:900}
 .exp{padding:0 14px 6px}.exp button{width:100%;background:#fff;border:1.5px dashed var(--ok);color:var(--ok);border-radius:10px;padding:10px;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px}
 .exp svg{width:18px;height:18px}
+.big-p{font-size:20px;font-weight:900;color:var(--or)}
+.falta .acc{width:100%;background:none;border:0;color:#fff;display:flex;align-items:center;padding:0;text-align:left}
+.falta .acc b{margin:0;flex:1}
+.ar{display:inline-block;transition:transform .2s;color:var(--or);font-size:18px;margin-left:8px}.ar.up{transform:rotate(180deg)}
+.falta .pg{border-top:1px solid rgba(255,255,255,.12);margin-top:8px}
+.falta .acc2{width:100%;background:none;border:0;color:#fff;display:flex;align-items:center;gap:8px;padding:10px 0 4px;font-size:14px;font-weight:700;text-align:left}
+.falta .acc2 span:first-child{flex:1}.falta .acc2 em{font-style:normal;background:var(--or);border-radius:10px;padding:1px 8px;font-size:12px;font-weight:900}
+.falta .pt{display:flex;align-items:center;gap:8px;padding:8px 0 8px 6px;font-size:13.5px;border-bottom:1px dashed rgba(255,255,255,.12);cursor:pointer}
+.falta .pt span:nth-child(2){flex:1}.falta .pt i{font-style:normal;font-size:11px;color:var(--or);font-weight:900}
+.falta .pt .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.acc-list{margin-top:4px}.sys{cursor:pointer}.sys .ar{color:#9AA3A8}
+.sys-body{background:#FAFAF8;border-top:1px solid #EEEEEA}.sys-body .tr{background:transparent}
 .err{background:#FFE9DC;color:#B4470A;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700;margin:0 14px 12px}
 .err:empty{display:none}
 .del{display:block;margin:6px auto 20px;background:none;border:0;color:#B4470A;font-weight:700;font-size:14px}
@@ -303,7 +315,7 @@ textarea.inp{min-height:84px;resize:vertical}
 <div id="draw"><div class="cv"><canvas id="cv"></canvas></div>
   <div class="tb"><button id="dwCancel">Cancelar</button><button id="dwUndo">Deshacer</button><button class="sv" id="dwOk">Listo</button></div></div>
 <input type="file" accept="image/*" capture="environment" id="camera" hidden><input type="file" accept="image/*" id="gallery" hidden>
-<div id="instSheet"><div class="pn"><img src="icon-192.png" alt=""><h3>Instalar la app</h3><div id="instTxt"></div><button id="instOk">Entendido</button></div></div>
+<div id="instSheet"><div class="pn"><img src="icono-rmi-192.png" alt=""><h3>Instalar la app</h3><div id="instTxt"></div><button id="instOk">Entendido</button></div></div>
 <div class="toast" id="toast"></div>
 
 <script src="config.js"></script>
@@ -385,7 +397,7 @@ function vHome(){header('Tareas de Reparación','Temporada 2026-2027',false);
    <h2>${CH}REPARACIÓN <span class="o">MAQUINARIA</span></h2><p>Seguimiento diario de la reparación, tarea por tarea.</p></section>
    <div class="kpis"><div class="kpi"><b class="o">${pct(s.p)}</b><span>Avance general</span></div><div class="kpi"><b>${s.d}</b><span>Terminadas</span></div>
    <div class="kpi"><b>${s.c.COR}</b><span>Por corregir</span></div><div class="kpi"><b>${s.c['']}</b><span>Pendientes</span></div></div>
-   ${instalada()?'':`<div class="inst"><img src="icon-192.png" alt=""><div><b>Instale la app en su teléfono</b><span>Una sola vez. Se actualiza sola.</span></div><button id="btnInst">Instalar</button></div>`}
+   ${instalada()?'':`<div class="inst"><img src="icono-rmi-192.png" alt=""><div><b>Instale la app en su teléfono</b><span>Una sola vez. Se actualiza sola.</span></div><button id="btnInst">Instalar</button></div>`}
    <div class="sh"><h3>${CH}Equipos</h3></div>`;
   ORDER.forEach((k,i)=>{const e=DATA[k],st=stats(allT(e)),inf=REG['INF-'+k]||{};
     h+=`<div class="card eq" data-eq="${k}">${inf.imagen?`<div class="thumb" style="background-image:url('${src(inf.imagen)}')"></div>`:`<div class="num ${i%2?'n':''}">${i+1}</div>`}
@@ -401,62 +413,66 @@ const TABS=[['info','Información del equipo'],['ind','Indicadores'],['tar','Tar
 function vEquipo(v){const eq=v.eq,e=DATA[eq],inf=REG['INF-'+eq]||{},all=allT(e),s=stats(all);v.tab=v.tab||'ind';v.f=v.f??'all';
   header(`${e.equipo}`,nombreEq(e),true);
   let h=`<div class="tabs">${TABS.map(([k,l])=>`<button data-tab="${k}" class="${v.tab===k?'on':''}">${l}</button>`).join('')}</div>`;
+  v.open=v.open||{};
   if(v.tab==='info'){
     h+=`<section class="hero" style="background-image:url('${inf.imagen?src(inf.imagen):'img/atardecer.jpg'}')">
       <div class="k">${esc(nombreEq(e))}</div><h2>${CH}${e.equipo}</h2><p>${estatusOf(inf)}</p></section>
      <div class="sh"><h3>${CH}Datos del equipo</h3><button id="editInf">Editar</button></div>
      <div class="card ficha">${[['Elemento específico',e.equipo],['Modelo',e.modelo],['Serie',e.serie||'—'],['Horómetro',inf.horometro],['Estatus del equipo',estatusOf(inf)],['Tipo','Reparación'],['Fecha inicio reparación',fmtD(inf.fechaIni)],['Fecha fin reparación',fmtD(inf.fechaFinRep)]].map(([l,x])=>`<div><small>${l}</small><span>${esc(x)||'—'}</span></div>`).join('')}</div>
-     <div style="padding:0 14px"><button class="big-btn" id="editInf2">${IC.pen} Editar información y foto del equipo</button></div>`;
+     <div style="padding:0 14px"><button class="big-btn" id="editInf2">${IC.pen} Editar información y foto del equipo</button></div>
+     <div class="sh"><h3>${CH}Técnicos</h3></div>
+     <div class="card">${tecStats(all)}</div>
+     <div class="card"><div class="step" id="bit"><span class="num nf">✓</span><div class="tx"><div class="t1">Bitácora diaria</div><div class="t2">Lo trabajado día a día, con fotos</div></div>${IC.arrow}</div></div>`;
   }else if(v.tab==='ind'){
-    const falt=e.grupos.filter(g=>stats(gT(g)).p<1);const top=Math.max(4,Math.min(96,100-s.p*100));
-    h+=`<div class="kpis" style="margin-top:14px"><div class="kpi"><b class="o">${pct(s.p)}</b><span>Avance</span></div><div class="kpi"><b>${s.c['']}</b><span>Pendientes</span></div>
-     <div class="kpi"><b>${s.c.COR}</b><span>Por corregir</span></div><div class="kpi"><b>${s.c.CORR}</b><span>Corregidas</span></div></div>
-     <div class="sh"><h3>${CH}Ruta a la cima</h3></div>
+    const top=Math.max(4,Math.min(96,100-s.p*100));
+    const pend=e.grupos.map((g,gi)=>({g,gi,t:g.t.filter(t=>!isDone(REG[t[0]]))})).filter(x=>x.t.length);
+    const nPend=pend.reduce((a,x)=>a+x.t.length,0);
+    h+=`<div class="sh"><h3>${CH}Ruta a la cima</h3><span class="big-p">${pct(s.p)}</span></div>
      <div class="card ruta"><div class="mt"><img src="img/ruta.png" alt=""><div class="fl" style="top:${top}%"><span>${pct(s.p)}</span></div></div>
       <div class="st"><div><span class="num n sm">1</span>Enfoque<b>${s.n} tareas</b></div><div><span class="num sm">2</span>Ejecución<b>${s.d+s.c.COR} trabajadas</b></div>
       <div><span class="num n sm">3</span>Seguimiento<b>${s.c.COR} por corregir</b></div><div><span class="num f sm">4</span>Logro<b style="color:var(--or)">${s.d} listas</b></div></div></div>
-     ${falt.length?`<div class="falta"><b>${CH}SISTEMAS QUE FALTAN POR EVALUAR (${falt.length})</b>${falt.map(g=>`<span>${esc(g.n)}</span>`).join('')}</div>`:`<div class="falta"><b>${CH}CIMA ALCANZADA</b>Todos los sistemas evaluados.</div>`}
      <div class="sh"><h3>${CH}Estado de tareas</h3></div>
      <div class="estado">${[['','Pendientes'],['COR','Por corregir'],['CORR','Corregidas'],['OK','Todo bien'],['NA','No aplica'],['all','Todas']].map(([k,l])=>`<button class="est ${k||'P'} ${k}" data-f="${k}"><b>${s.c[k]}</b><span>${l}</span></button>`).join('')}</div>
+     <div class="falta"><button class="acc" data-acc="pend"><b>${CH}TAREAS POR REPARAR (${nPend})</b><span class="ar ${v.open.pend?'up':''}">▾</span></button>
+      ${v.open.pend?(nPend?pend.map(x=>`<div class="pg"><button class="acc2" data-acc="p${x.gi}"><span>${esc(x.g.n)}</span><em>${x.t.length}</em><span class="ar ${v.open['p'+x.gi]?'up':''}">▾</span></button>
+        ${v.open['p'+x.gi]?x.t.map(t=>{const st=stOf(t[0]);return `<div class="pt" data-id="${t[0]}"><span class="dot c-${st}"></span><span>${esc(t[1])}</span>${st?`<i>${LBL[st]}</i>`:''}</div>`}).join(''):''}</div>`).join(''):'<div style="padding:6px 0">Todas las tareas están completas ✔</div>'):''}</div>
      <div class="sh"><h3>${CH}Revisiones</h3></div>
      <div class="card">${REVS.map(([k,l],i)=>{const hechas=all.filter(x=>stOf(x.t[0])),rv=hechas.filter(x=>REG[x.t[0]][k]).length,p=hechas.length?rv/hechas.length:0;
-       return `<div class="step" style="cursor:default"><span class="num ${i===1?'n':''}">${i+1}</span><div class="tx"><div class="t1">${l}</div><div class="t2">${rv} de ${hechas.length} tareas trabajadas</div><div class="bar"><i style="width:${pct(p)}"></i></div></div><span class="p">${pct(p)}</span></div>`}).join('')}</div>
-     <div class="sh"><h3>${CH}Técnicos</h3></div>
-     <div class="card">${tecStats(all)}</div>
-     <div class="sh"><h3>${CH}Avance por sistema</h3></div>
-     <div class="card">${e.grupos.map((g,i)=>{const gs=stats(gT(g)),done=gs.p>=1;return `<div class="step" data-g="${i}"><span class="num ${done?'f':(i%2?'n':'')}">${i+1}</span>
-       <div class="tx"><div class="t1">${esc(g.n)}</div><div class="t2">${gs.d} de ${gs.n} tareas${gs.c.COR?` · ${gs.c.COR} por corregir`:''}</div><div class="bar"><i style="width:${pct(gs.p)}"></i></div></div>
-       <span class="p ${done?'ok':''}">${pct(gs.p)}</span>${IC.arrow}</div>`}).join('')}</div>
-     <div class="card"><div class="step" id="bit"><span class="num nf">✓</span><div class="tx"><div class="t1">Bitácora diaria</div><div class="t2">Lo trabajado día a día, con fotos</div></div>${IC.arrow}</div></div>`;
+       return `<div class="step" style="cursor:default"><span class="num ${i===1?'n':''}">${i+1}</span><div class="tx"><div class="t1">${l}</div><div class="t2">${rv} de ${hechas.length} tareas trabajadas</div><div class="bar"><i style="width:${pct(p)}"></i></div></div><span class="p">${pct(p)}</span></div>`}).join('')}</div>`;
   }else{
-    const gname=v.g!=null&&e.grupos[v.g]?e.grupos[v.g].n:'';
     h+=`<div class="search">${IC.search}<input type="search" id="q" placeholder="Buscar tarea, componente o técnico" value="${esc(v.q||'')}"></div>
      <div class="filt">${GROUPS.map(([k,l])=>`<button data-k="${k}" class="${v.f===k?'on':''}">${l}</button>`).join('')}</div>
-     ${gname?`<div class="gsel">Sistema: <b>${esc(gname)}</b> <button id="gAll">Ver todos</button></div>`:''}
      <div class="exp"><button id="expEq">${IC.xls} Exportar check list de este equipo</button></div><div id="rows"></div>`;
   }
   $('#main').innerHTML=h+(v.tab==='tar'?'':foot());
-  $$('[data-tab]').forEach(b=>b.onclick=()=>{v.tab=b.dataset.tab;if(b.dataset.tab!=='tar')v.g=null;render();scrollTo(0,0)});
-  if(v.tab==='info'){$('#editInf').onclick=$('#editInf2').onclick=()=>go({v:'infEdit',eq})}
-  if(v.tab==='ind'){$('#bit').onclick=()=>go({v:'bit',eq});
-    $$('[data-f]').forEach(r=>r.onclick=()=>{v.tab='tar';v.f=r.dataset.f;v.g=null;render();scrollTo(0,0)});
-    $$('[data-g]').forEach(r=>r.onclick=()=>{v.tab='tar';v.f='all';v.g=+r.dataset.g;render();scrollTo(0,0)})}
+  $$('[data-tab]').forEach(b=>b.onclick=()=>{v.tab=b.dataset.tab;render();scrollTo(0,0)});
+  if(v.tab==='info'){$('#editInf').onclick=$('#editInf2').onclick=()=>go({v:'infEdit',eq});$('#bit').onclick=()=>go({v:'bit',eq})}
+  if(v.tab==='ind'){
+    $$('[data-f]').forEach(r=>r.onclick=()=>{v.tab='tar';v.f=r.dataset.f;render();scrollTo(0,0)});
+    $$('[data-acc]').forEach(b=>b.onclick=()=>{const k=b.dataset.acc;v.open[k]=!v.open[k];const y=scrollY;render();scrollTo(0,y)});
+    $$('.pt').forEach(r=>r.onclick=()=>go({v:'task',eq,id:r.dataset.id}))}
   if(v.tab==='tar'){drawRows(v,e);
     $('#q').oninput=ev=>{v.q=ev.target.value;drawRows(v,e)};
     $$('.filt button').forEach(b=>b.onclick=()=>{v.f=b.dataset.k;$$('.filt button').forEach(x=>x.classList.toggle('on',x===b));drawRows(v,e)});
-    if($('#gAll'))$('#gAll').onclick=()=>{v.g=null;render()};
     $('#expEq').onclick=()=>exportXLSX([eq])}
 }
 function tecStats(all){const m={};all.forEach(x=>{const st=stOf(x.t[0]);if(!st)return;const n=REG[x.t[0]].mecanico||'Sin técnico';m[n]=(m[n]||0)+1});
   const L=Object.entries(m).sort((a,b)=>b[1]-a[1]);if(!L.length)return '<div class="empty" style="padding:18px">Aún no hay tareas trabajadas.</div>';
   const mx=L[0][1];return L.map(([n,c],i)=>`<div class="step" style="cursor:default"><span class="num ${i%2?'n':''}">${n.trim()[0]||'?'}</span><div class="tx"><div class="t1">${esc(n)}</div><div class="bar"><i style="width:${c/mx*100}%"></i></div></div><span class="p">${c}</span></div>`).join('')}
-function drawRows(v,e){const vis=x=>(v.f==='all'||stOf(x.t[0])===v.f)&&(!v.q||(x.t[1]+' '+x.t[2]+' '+x.g+' '+((REG[x.t[0]]||{}).mecanico||'')).toLowerCase().includes(v.q.toLowerCase()));
-  let h='';
-  e.grupos.forEach((g,gi)=>{if(v.g!=null&&gi!==v.g)return;const rows=g.t.map(t=>({t,g:g.n})).filter(vis);if(!rows.length)return;const gs=stats(gT(g));
-    h+=`<div class="gh"><b>${esc(g.n)}</b><span>${gs.d}/${gs.n}</span><em>${pct(gs.p)}</em></div>`;
-    rows.forEach(({t})=>{const r=REG[t[0]],st=stOf(t[0]),ph=st&&(r.fotoDespues||r.foto);
-      h+=`<div class="tr" data-id="${t[0]}"><span class="dot c-${st}"></span><div class="tx"><div class="d">${esc(t[1])}</div><div class="s">${esc(t[2])} · ${esc(t[3])}${st&&r.fecha?' · '+fmtD(r.fecha)+(r.fechaFin&&r.fechaFin!==r.fecha?' – '+fmtD(r.fechaFin):''):''}${st&&r.mecanico?' · <b>'+esc(r.mecanico)+'</b>':''}</div>${st?revDots(r):''}</div>${ph?`<div class="ph" style="background-image:url('${src(ph)}')"></div>`:''}<span class="tag t-${st}">${LBL[st]}</span></div>`})});
-  $('#rows').innerHTML=h||'<div class="empty">No hay tareas con este filtro.</div>';
+function drawRows(v,e){v.open=v.open||{};
+  const filt=v.f!=='all'||v.q;
+  const vis=x=>(v.f==='all'||stOf(x.t[0])===v.f)&&(!v.q||(x.t[1]+' '+x.t[2]+' '+x.g+' '+((REG[x.t[0]]||{}).mecanico||'')).toLowerCase().includes(v.q.toLowerCase()));
+  let h='<div class="card acc-list">';let any=false;
+  e.grupos.forEach((g,gi)=>{const rows=g.t.map(t=>({t,g:g.n})).filter(vis);if(filt&&!rows.length)return;any=true;
+    const gs=stats(gT(g)),done=gs.p>=1,open=v.open['g'+gi]||(filt&&v.q);
+    h+=`<div class="step sys" data-sys="${gi}"><span class="num ${done?'f':(gi%2?'n':'')}">${gi+1}</span>
+      <div class="tx"><div class="t1">${esc(g.n)}</div><div class="t2">${gs.d} de ${gs.n} tareas${gs.c.COR?` · ${gs.c.COR} por corregir`:''}${filt?` · ${rows.length} con este filtro`:''}</div><div class="bar"><i style="width:${pct(gs.p)}"></i></div></div>
+      <span class="p ${done?'ok':''}">${pct(gs.p)}</span><span class="ar ${open?'up':''}">▾</span></div>`;
+    if(open){h+='<div class="sys-body">';rows.forEach(({t})=>{const r=REG[t[0]],st=stOf(t[0]),ph=st&&(r.fotoDespues||r.foto);
+      h+=`<div class="tr" data-id="${t[0]}"><span class="dot c-${st}"></span><div class="tx"><div class="d">${esc(t[1])}</div><div class="s">${esc(t[2])} · ${esc(t[3])}${st&&r.fecha?' · '+fmtD(r.fecha)+(r.fechaFin&&r.fechaFin!==r.fecha?' – '+fmtD(r.fechaFin):''):''}${st&&r.mecanico?' · <b>'+esc(r.mecanico)+'</b>':''}</div>${st?revDots(r):''}</div>${ph?`<div class="ph" style="background-image:url('${src(ph)}')"></div>`:''}<span class="tag t-${st}">${LBL[st]}</span></div>`});h+='</div>'}});
+  h+='</div>';
+  $('#rows').innerHTML=any?h:'<div class="empty">No hay tareas con este filtro.</div>';
+  $$('.sys').forEach(b=>b.onclick=()=>{const k='g'+b.dataset.sys;v.open[k]=!(v.open[k]||(filt&&v.q));const y=scrollY;drawRows(v,e);scrollTo(0,y)});
   $$('.tr').forEach(r=>r.onclick=()=>go({v:'task',eq:v.eq,id:r.dataset.id}))}
 
 // ================= Formulario de tarea =================
