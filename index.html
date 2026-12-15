@@ -405,7 +405,7 @@ function vHome(){header('Reparación tareas grúas','Temporada 2026-2027',false)
    <h2>${CH}REPARACIÓN <span class="o">MAQUINARIA</span></h2><p>Seguimiento diario de la reparación, tarea por tarea.</p></section>
    <div class="kpis"><div class="kpi"><b class="o">${pct(s.p)}</b><span>Avance general</span></div><div class="kpi"><b>${s.d}</b><span>Terminadas</span></div>
    <div class="kpi"><b>${s.c.COR}</b><span>Por corregir</span></div><div class="kpi"><b>${s.c['']}</b><span>Pendientes</span></div></div>
-   ${instalada()||YA_INST?'':`<div class="inst"><img src="icono-rmi5-192.png" alt=""><div><b>${ANDROID&&!CHROME?'Ábrala en Chrome para instalar':'Instale la app en su teléfono'}</b><span>Una sola vez. Se actualiza sola.</span></div><button id="btnInst">${ANDROID&&!CHROME?'Chrome':'Instalar'}</button></div>`}
+   ${!puedeInst()?'':`<div class="inst"><img src="icono-rmi5-192.png" alt=""><div><b>${ANDROID&&!CHROME?'Ábrala en Chrome para instalar':'Instale la app en su teléfono'}</b><span>Una sola vez. Se actualiza sola.</span></div><button id="btnInst">${ANDROID&&!CHROME?'Chrome':'Instalar'}</button></div>`}
    <div class="sh"><h3>${CH}Equipos</h3></div>`;
   ORDER.forEach((k,i)=>{const e=DATA[k],st=stats(allT(e)),inf=REG['INF-'+k]||{};
     h+=`<div class="card eq" data-eq="${k}">${inf.imagen?`<div class="thumb" style="background-image:url('${src(inf.imagen)}')"></div>`:`<div class="num ${i%2?'n':''}">${i+1}</div>`}
@@ -694,7 +694,7 @@ async function exportXLSX(eqs){toast('Preparando Excel…');
 
 // ================= Instalar =================
 let DEFER=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(ANDROID&&!CHROME)return;DEFER=e;autoInst()});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(ANDROID&&!CHROME)return;DEFER=e;updInst();if(cur().v==='home')render();autoInst()});
 addEventListener('appinstalled',()=>{DEFER=null;YA_INST=true;try{localStorage.setItem('instalada','1')}catch(e){}$('#instSheet').classList.remove('on');toast('App instalada ✔');render();updInst()});
 const instalada=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true;
 let YA_INST=false;
@@ -703,9 +703,10 @@ const CHROME=ANDROID&&/Chrome\/\d+/.test(UA)&&!/EdgA|EdgiOS|SamsungBrowser|OPR\/
 const CHROME_URL='intent://maquinaria718.github.io/Reparacion_Gruas_Terex/#Intent;scheme=https;package=com.android.chrome;end';
 async function checkInst(){try{if(navigator.getInstalledRelatedApps){const r=await navigator.getInstalledRelatedApps();YA_INST=r.length>0}}catch(e){}
   try{if(localStorage.getItem('instalada')==='1')YA_INST=true}catch(e){}updInst();if(cur().v==='home')render()}
-function updInst(){const hide=instalada()||YA_INST;$$('.inst-only').forEach(x=>x.classList.toggle('hide',hide))}
+function puedeInst(){if(instalada()||YA_INST)return false;if(ANDROID)return !CHROME||!!DEFER;return /iPhone|iPad|iPod/i.test(UA)}
+function updInst(){const hide=!puedeInst();$$('.inst-only').forEach(x=>x.classList.toggle('hide',hide))}
 let autoShown=false;
-function autoInst(){if(instalada()||YA_INST||autoShown)return;try{if(sessionStorage.getItem('instVista'))return;sessionStorage.setItem('instVista','1')}catch(e){}
+function autoInst(){if(!puedeInst()||autoShown)return;try{if(sessionStorage.getItem('instVista'))return;sessionStorage.setItem('instVista','1')}catch(e){}
   autoShown=true;setTimeout(()=>{if(!instalada()&&!FORM)instalar()},1800)}
 async function instalar(){
   if(instalada())return toast('La app ya está instalada en este teléfono');
@@ -719,7 +720,7 @@ async function instalar(){
   if(inapp)h=`<p>Este enlace se abrió <b>dentro de otra aplicación</b> (WhatsApp, Facebook…), y ahí no se puede instalar.</p>
     <ol><li>Toque el menú <b>⋮</b> o <b>···</b> de arriba.</li><li>Elija <b>Abrir en Chrome</b>${ios?' (o en Safari)':''}.</li><li>Ya en ${ios?'Safari':'Chrome'}, toque de nuevo <b>Instalar</b>.</li></ol><div class="url">${url}</div>`;
   else if(ios)h=`<ol><li>Abra este enlace en <b>Safari</b>.</li><li>Toque el botón <b>Compartir</b> <span class="ico">⬆︎</span> (abajo al centro).</li><li>Baje y elija <b>Agregar a pantalla de inicio</b>.</li><li>Toque <b>Agregar</b>.</li></ol>`;
-  else h=`<ol><li>Toque el menú <b>⋮</b> de Chrome (arriba a la derecha).</li><li>Elija <b>Instalar aplicación</b> o <b>Agregar a la pantalla principal</b>.</li><li>Confirme con <b>Instalar</b>.</li></ol><p class="help">Si no aparece, abra el enlace en <b>Google Chrome</b>.</p>`;
+  else h=`<p>Esta app <b>ya está instalada</b> en este teléfono (o se está instalando). Ábrala desde su pantalla de inicio: <b>Reparación tareas grúas</b>.</p><p class="help">No use "Agregar a la pantalla principal" del menú: eso crea un segundo ícono.</p>`;
   $('#instTxt').innerHTML=h;$('#instSheet').classList.add('on')}
 $('#instOk').onclick=()=>$('#instSheet').classList.remove('on');
 $('#instSheet').onclick=e=>{if(e.target.id==='instSheet')$('#instSheet').classList.remove('on')};
@@ -730,7 +731,7 @@ if('serviceWorker' in navigator){let reloaded=false;
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const up=()=>reg.update().catch(()=>{});setInterval(up,5*60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up()})}).catch(()=>{}))}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
-checkInst();updInst();setTimeout(()=>{if(!instalada()&&!DEFER)autoInst()},6000);
+checkInst();updInst();
 (async()=>{const t0=Date.now();
   try{await openDB();await loadAll();render();status();await Promise.race([sync(),new Promise(r=>setTimeout(r,6000))])}
   catch(e){$('#main').innerHTML='<div class="empty">Este navegador no permite guardar datos. Abra la app en Chrome o Safari.</div>'}

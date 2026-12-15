@@ -1,4 +1,4 @@
-const CACHE='gruas-terex-v16';
+const CACHE='gruas-terex-v17';
 const FILES=['./','./index.html','./config.js','./data.js','./manifest.json','./icono-rmi5-192.png','./icono-rmi5-512.png',
  './fonts/lato-400.woff2','./fonts/lato-700.woff2','./fonts/lato-900.woff2',
  './img/cima.jpg','./img/atardecer.jpg','./img/cumbre.jpg','./img/logo.png','./img/logo-blanco.png','./img/ruta.png','./img/estrella.png'];
