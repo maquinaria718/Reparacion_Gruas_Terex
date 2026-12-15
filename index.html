@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Reparación Maquinaria Industrial</title>
+<title>Reparación tareas grúas</title>
 <meta name="theme-color" content="#172A36">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icono-rmi3-192.png">
-<link rel="apple-touch-icon" href="icono-rmi3-192.png">
+<link rel="icon" href="icono-rmi4-192.png">
+<link rel="apple-touch-icon" href="icono-rmi4-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Reparación grúas">
+<meta name="apple-mobile-web-app-title" content="Reparación tareas grúas">
 <style>
 @font-face{font-family:Lato;font-weight:400;font-display:swap;src:url(fonts/lato-400.woff2) format("woff2")}
 @font-face{font-family:Lato;font-weight:700;font-display:swap;src:url(fonts/lato-700.woff2) format("woff2")}
@@ -305,7 +305,7 @@ textarea.inp{min-height:84px;resize:vertical}
 <div class="bbar hide" id="bbar"><button id="bCancel">Cancelar</button><button class="sv" id="bSave">Guardar</button></div>
 
 <div id="drawer"><div class="pn">
-  <div class="top"><img src="img/logo-blanco.png" alt="Pantaleon"><b>Tareas de Reparación</b><small id="dMec"></small></div>
+  <div class="top"><img src="img/logo-blanco.png" alt="Pantaleon"><b>Reparación tareas grúas</b><small id="dMec"></small></div>
   <button class="it" data-go="home"><span class="chev">»</span>Equipos</button>
   <button class="it" id="dCsv"><span class="chev">»</span>Exportar check list (Excel)</button>
   <button class="it inst-only" id="dInst"><span class="chev">»</span>Instalar app en este teléfono</button>
@@ -322,7 +322,7 @@ textarea.inp{min-height:84px;resize:vertical}
 <div id="draw"><div class="cv"><canvas id="cv"></canvas></div>
   <div class="tb"><button id="dwCancel">Cancelar</button><button id="dwUndo">Deshacer</button><button class="sv" id="dwOk">Listo</button></div></div>
 <input type="file" accept="image/*" capture="environment" id="camera" hidden><input type="file" accept="image/*" id="gallery" hidden>
-<div id="instSheet"><div class="pn"><img src="icono-rmi3-192.png" alt=""><h3>Instalar la app</h3><div id="instTxt"></div><button id="instOk">Ahora no</button></div></div>
+<div id="instSheet"><div class="pn"><img src="icono-rmi4-192.png" alt=""><h3>Instalar la app</h3><div id="instTxt"></div><button id="instOk">Ahora no</button></div></div>
 <div class="toast" id="toast"></div>
 
 <script src="config.js"></script>
@@ -398,13 +398,13 @@ function render(){$('#bbar').classList.add('hide');let v=cur();
   if(v.eq&&!DATA[v.eq]||v.id&&!findTask(v.id)){NAV=[{v:'home'}];FORM=null;v=cur()}({home:vHome,inf:vEquipo,task:vTask,infEdit:vInfEdit,bit:vBit})[v.v](v)}
 
 // ================= Inicio: flota =================
-function vHome(){header('Tareas de Reparación','Temporada 2026-2027',false);
+function vHome(){header('Reparación tareas grúas','Temporada 2026-2027',false);
   const all=ORDER.flatMap(k=>allT(DATA[k])),s=stats(all);
   let h=`<section class="hero" style="background-image:url(img/cima.jpg)"><div class="k">Maquinaria industrial</div>
    <h2>${CH}REPARACIÓN <span class="o">MAQUINARIA</span></h2><p>Seguimiento diario de la reparación, tarea por tarea.</p></section>
    <div class="kpis"><div class="kpi"><b class="o">${pct(s.p)}</b><span>Avance general</span></div><div class="kpi"><b>${s.d}</b><span>Terminadas</span></div>
    <div class="kpi"><b>${s.c.COR}</b><span>Por corregir</span></div><div class="kpi"><b>${s.c['']}</b><span>Pendientes</span></div></div>
-   ${instalada()?'':`<div class="inst"><img src="icono-rmi3-192.png" alt=""><div><b>Instale la app en su teléfono</b><span>Una sola vez. Se actualiza sola.</span></div><button id="btnInst">Instalar</button></div>`}
+   ${instalada()?'':`<div class="inst"><img src="icono-rmi4-192.png" alt=""><div><b>Instale la app en su teléfono</b><span>Una sola vez. Se actualiza sola.</span></div><button id="btnInst">Instalar</button></div>`}
    <div class="sh"><h3>${CH}Equipos</h3></div>`;
   ORDER.forEach((k,i)=>{const e=DATA[k],st=stats(allT(e)),inf=REG['INF-'+k]||{};
     h+=`<div class="card eq" data-eq="${k}">${inf.imagen?`<div class="thumb" style="background-image:url('${src(inf.imagen)}')"></div>`:`<div class="num ${i%2?'n':''}">${i+1}</div>`}

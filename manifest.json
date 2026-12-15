@@ -1,6 +1,6 @@
 {
-  "name": "Reparación Maquinaria Industrial",
-  "short_name": "Reparación grúas",
+  "name": "Reparación tareas grúas",
+  "short_name": "Reparación tareas grúas",
   "description": "Seguimiento diario de la reparación de maquinaria industrial. Un solo equipo hacia la cima.",
   "id": "./",
   "start_url": "./index.html",
@@ -12,13 +12,13 @@
   "lang": "es",
   "icons": [
     {
-      "src": "icono-rmi3-192.png",
+      "src": "icono-rmi4-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icono-rmi3-512.png",
+      "src": "icono-rmi4-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
