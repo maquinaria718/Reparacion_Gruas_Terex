@@ -49,8 +49,9 @@ header{position:sticky;top:0;z-index:20;background:var(--nv);color:#fff;display:
 header h1{flex:1;margin:0;font-size:17px;font-weight:700;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header h1 small{display:block;font-size:11px;font-weight:400;opacity:.7;letter-spacing:1.5px;text-transform:uppercase}
 #syncBtn.spin svg{animation:rot 1s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
-.badge{position:absolute;top:5px;right:3px;background:var(--or);color:#fff;font-size:10px;font-weight:900;border-radius:9px;padding:1px 5px;min-width:16px;text-align:center}
-.badge.warn{background:#E0A800}
+.badge{position:absolute;top:4px;right:2px;color:#fff;font-size:10px;font-weight:900;border-radius:9px;padding:1px 5px;min-width:18px;height:18px;line-height:16px;text-align:center;border:1.5px solid var(--nv)}
+.badge.ok{background:#2E8B57}.badge.pend{background:#E0A800;color:#172A36}.badge.err{background:#D32F2F}
+.sdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}.sdot.ok{background:#2E8B57}.sdot.pend{background:#E0A800}.sdot.err{background:#D32F2F}
 main{max-width:780px;margin:auto;padding-bottom:120px}
 
 /* ---------- Hero ---------- */
@@ -209,6 +210,7 @@ textarea.inp{min-height:84px;resize:vertical}
 #instSheet ol{padding-left:20px;line-height:1.7;font-size:15px}
 #instSheet .url{background:#F0F0ED;border-radius:8px;padding:8px 10px;font-size:12px;word-break:break-all}
 #instSheet button{width:100%;margin-top:14px;background:var(--nv);color:#fff;border:0;border-radius:12px;padding:15px;font-weight:900;font-size:16px}
+#instSheet button.go{background:var(--or)}
 .tabs{display:flex;background:var(--nv);position:sticky;top:58px;z-index:15;overflow-x:auto;scrollbar-width:none}
 .tabs button{flex:1;background:none;border:0;color:rgba(255,255,255,.7);font-weight:900;font-size:13px;padding:13px 8px;border-bottom:3px solid transparent;white-space:nowrap;letter-spacing:.3px}
 .tabs button.on{color:#fff;border-bottom-color:var(--or)}
@@ -230,6 +232,10 @@ textarea.inp{min-height:84px;resize:vertical}
 .falta .pt .dot{width:8px;height:8px;border-radius:50%;flex:none}
 .acc-list{margin-top:4px}.sys{cursor:pointer}.sys .ar{color:#9AA3A8}
 .sys-body{background:#FAFAF8;border-top:1px solid #EEEEEA}.sys-body .tr{background:transparent}
+.fsel{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 10px}
+.fsel label span{display:block;font-size:11px;font-weight:900;letter-spacing:1px;color:var(--mut);text-transform:uppercase;margin:0 0 4px 2px}
+.fsel .inp{padding:11px 34px 11px 12px;font-size:15px;font-weight:700}.fsel .selw:after{top:18px}
+.tag i{font-style:normal}.up-pend{color:#E0A800}.up-err{color:#D32F2F}
 .err{background:#FFE9DC;color:#B4470A;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700;margin:0 14px 12px}
 .err:empty{display:none}
 .del{display:block;margin:6px auto 20px;background:none;border:0;color:#B4470A;font-weight:700;font-size:14px}
@@ -302,8 +308,9 @@ textarea.inp{min-height:84px;resize:vertical}
   <div class="top"><img src="img/logo-blanco.png" alt="Pantaleon"><b>Tareas de Reparación</b><small id="dMec"></small></div>
   <button class="it" data-go="home"><span class="chev">»</span>Equipos</button>
   <button class="it" id="dCsv"><span class="chev">»</span>Exportar check list (Excel)</button>
-  <button class="it" id="dInst"><span class="chev">»</span>Instalar app en este teléfono</button>
+  <button class="it inst-only" id="dInst"><span class="chev">»</span>Instalar app en este teléfono</button>
   <button class="it" id="dSync"><span class="chev">»</span>Sincronizar ahora</button>
+  <div class="help" id="dSyncSt" style="padding:10px 20px;display:flex;align-items:center"></div>
   <div class="cfg">
     <div class="lbl">Usuario de este teléfono</div><input class="inp" id="cfgMec" list="tecList" placeholder="Nombre y apellido"><datalist id="tecList"></datalist>
     <div class="help">Este nombre queda en las revisiones que marque.</div>
@@ -315,7 +322,7 @@ textarea.inp{min-height:84px;resize:vertical}
 <div id="draw"><div class="cv"><canvas id="cv"></canvas></div>
   <div class="tb"><button id="dwCancel">Cancelar</button><button id="dwUndo">Deshacer</button><button class="sv" id="dwOk">Listo</button></div></div>
 <input type="file" accept="image/*" capture="environment" id="camera" hidden><input type="file" accept="image/*" id="gallery" hidden>
-<div id="instSheet"><div class="pn"><img src="icono-rmi-192.png" alt=""><h3>Instalar la app</h3><div id="instTxt"></div><button id="instOk">Entendido</button></div></div>
+<div id="instSheet"><div class="pn"><img src="icono-rmi-192.png" alt=""><h3>Instalar la app</h3><div id="instTxt"></div><button id="instOk">Ahora no</button></div></div>
 <div class="toast" id="toast"></div>
 
 <script src="config.js"></script>
@@ -441,7 +448,8 @@ function vEquipo(v){const eq=v.eq,e=DATA[eq],inf=REG['INF-'+eq]||{},all=allT(e),
        return `<div class="step" style="cursor:default"><span class="num ${i===1?'n':''}">${i+1}</span><div class="tx"><div class="t1">${l}</div><div class="t2">${rv} de ${hechas.length} tareas trabajadas</div><div class="bar"><i style="width:${pct(p)}"></i></div></div><span class="p">${pct(p)}</span></div>`}).join('')}</div>`;
   }else{
     h+=`<div class="search">${IC.search}<input type="search" id="q" placeholder="Buscar tarea, componente o técnico" value="${esc(v.q||'')}"></div>
-     <div class="filt">${GROUPS.map(([k,l])=>`<button data-k="${k}" class="${v.f===k?'on':''}">${l}</button>`).join('')}</div>
+     <div class="fsel"><label><span>Estado</span><div class="selw"><select class="inp" id="fEstado">${GROUPS.map(([k,l])=>`<option value="${k}" ${v.f===k?'selected':''}>${l}</option>`).join('')}</select></div></label>
+      <label><span>Origen</span><div class="selw"><select class="inp" id="fOrigen"><option value="">Todos</option>${origenes(e).map(o=>`<option ${v.o===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div></label></div>
      <div class="exp"><button id="expEq">${IC.xls} Exportar check list de este equipo</button></div><div id="rows"></div>`;
   }
   $('#main').innerHTML=h+(v.tab==='tar'?'':foot());
@@ -453,26 +461,28 @@ function vEquipo(v){const eq=v.eq,e=DATA[eq],inf=REG['INF-'+eq]||{},all=allT(e),
     $$('.pt').forEach(r=>r.onclick=()=>go({v:'task',eq,id:r.dataset.id}))}
   if(v.tab==='tar'){drawRows(v,e);
     $('#q').oninput=ev=>{v.q=ev.target.value;drawRows(v,e)};
-    $$('.filt button').forEach(b=>b.onclick=()=>{v.f=b.dataset.k;$$('.filt button').forEach(x=>x.classList.toggle('on',x===b));drawRows(v,e)});
+    $('#fEstado').onchange=ev=>{v.f=ev.target.value;drawRows(v,e)};
+    $('#fOrigen').onchange=ev=>{v.o=ev.target.value;drawRows(v,e)};
     $('#expEq').onclick=()=>exportXLSX([eq])}
 }
 function tecStats(all){const m={};all.forEach(x=>{const st=stOf(x.t[0]);if(!st)return;const n=REG[x.t[0]].mecanico||'Sin técnico';m[n]=(m[n]||0)+1});
   const L=Object.entries(m).sort((a,b)=>b[1]-a[1]);if(!L.length)return '<div class="empty" style="padding:18px">Aún no hay tareas trabajadas.</div>';
   const mx=L[0][1];return L.map(([n,c],i)=>`<div class="step" style="cursor:default"><span class="num ${i%2?'n':''}">${n.trim()[0]||'?'}</span><div class="tx"><div class="t1">${esc(n)}</div><div class="bar"><i style="width:${c/mx*100}%"></i></div></div><span class="p">${c}</span></div>`).join('')}
+const origenes=e=>[...new Set(allT(e).map(x=>x.t[3]))].sort((a,b)=>a==='CCAM'?-1:b==='CCAM'?1:a.localeCompare(b));
 function drawRows(v,e){v.open=v.open||{};
-  const filt=v.f!=='all'||v.q;
-  const vis=x=>(v.f==='all'||stOf(x.t[0])===v.f)&&(!v.q||(x.t[1]+' '+x.t[2]+' '+x.g+' '+((REG[x.t[0]]||{}).mecanico||'')).toLowerCase().includes(v.q.toLowerCase()));
+  const filt=v.f!=='all'||v.q||v.o;
+  const vis=x=>(v.f==='all'||stOf(x.t[0])===v.f)&&(!v.o||x.t[3]===v.o)&&(!v.q||(x.t[1]+' '+x.t[2]+' '+x.g+' '+((REG[x.t[0]]||{}).mecanico||'')).toLowerCase().includes(v.q.toLowerCase()));
   let h='<div class="card acc-list">';let any=false;
   e.grupos.forEach((g,gi)=>{const rows=g.t.map(t=>({t,g:g.n})).filter(vis);if(filt&&!rows.length)return;any=true;
-    const gs=stats(gT(g)),done=gs.p>=1,open=v.open['g'+gi]||(filt&&v.q);
+    const gs=stats(gT(g)),done=gs.p>=1,open=v.open['g'+gi]===undefined?!!filt:v.open['g'+gi];
     h+=`<div class="step sys" data-sys="${gi}"><span class="num ${done?'f':(gi%2?'n':'')}">${gi+1}</span>
       <div class="tx"><div class="t1">${esc(g.n)}</div><div class="t2">${gs.d} de ${gs.n} tareas${gs.c.COR?` · ${gs.c.COR} por corregir`:''}${filt?` · ${rows.length} con este filtro`:''}</div><div class="bar"><i style="width:${pct(gs.p)}"></i></div></div>
       <span class="p ${done?'ok':''}">${pct(gs.p)}</span><span class="ar ${open?'up':''}">▾</span></div>`;
     if(open){h+='<div class="sys-body">';rows.forEach(({t})=>{const r=REG[t[0]],st=stOf(t[0]),ph=st&&(r.fotoDespues||r.foto);
-      h+=`<div class="tr" data-id="${t[0]}"><span class="dot c-${st}"></span><div class="tx"><div class="d">${esc(t[1])}</div><div class="s">${esc(t[2])} · ${esc(t[3])}${st&&r.fecha?' · '+fmtD(r.fecha)+(r.fechaFin&&r.fechaFin!==r.fecha?' – '+fmtD(r.fechaFin):''):''}${st&&r.mecanico?' · <b>'+esc(r.mecanico)+'</b>':''}</div>${st?revDots(r):''}</div>${ph?`<div class="ph" style="background-image:url('${src(ph)}')"></div>`:''}<span class="tag t-${st}">${LBL[st]}</span></div>`});h+='</div>'}});
+      h+=`<div class="tr" data-id="${t[0]}"><span class="dot c-${st}"></span><div class="tx"><div class="d">${esc(t[1])}</div><div class="s">${esc(t[2])} · ${esc(t[3])}${st&&r.fecha?' · '+fmtD(r.fecha)+(r.fechaFin&&r.fechaFin!==r.fecha?' – '+fmtD(r.fechaFin):''):''}${st&&r.mecanico?' · <b>'+esc(r.mecanico)+'</b>':''}</div>${st?revDots(r):''}</div>${ph?`<div class="ph" style="background-image:url('${src(ph)}')"></div>`:''}<span class="tag t-${st}">${LBL[st]}${r&&r.pend?' <i class="up-'+(ERR?'err':'pend')+'">●</i>':''}</span></div>`});h+='</div>'}});
   h+='</div>';
   $('#rows').innerHTML=any?h:'<div class="empty">No hay tareas con este filtro.</div>';
-  $$('.sys').forEach(b=>b.onclick=()=>{const k='g'+b.dataset.sys;v.open[k]=!(v.open[k]||(filt&&v.q));const y=scrollY;drawRows(v,e);scrollTo(0,y)});
+  $$('.sys').forEach(b=>b.onclick=()=>{const k='g'+b.dataset.sys;v.open[k]=!b.querySelector('.ar').classList.contains('up');const y=scrollY;drawRows(v,e);scrollTo(0,y)});
   $$('.tr').forEach(r=>r.onclick=()=>go({v:'task',eq:v.eq,id:r.dataset.id}))}
 
 // ================= Formulario de tarea =================
@@ -595,7 +605,7 @@ function openDraw(dataUrl,done){const cv=$('#cv'),ctx=cv.getContext('2d'),img=ne
 }
 
 // ================= Menú =================
-function openDrawer(){$('#cfgMec').value=mec();$('#tecList').innerHTML=TECS.map(t=>`<option value="${esc(t)}">`).join('');$('#dMec').textContent=mec()||'Mecánico sin configurar';
+function openDrawer(){updInst();status();$('#cfgMec').value=mec();$('#tecList').innerHTML=TECS.map(t=>`<option value="${esc(t)}">`).join('');$('#dMec').textContent=mec()||'Mecánico sin configurar';
   $('#cfgInfo').textContent=api()?'Conectado a la hoja de Google y a Drive.':'Sin conexión configurada.';$('#drawer').classList.add('on')}
 $('#drawer').onclick=e=>{if(e.target.id==='drawer')$('#drawer').classList.remove('on')};
 $$('[data-go]').forEach(b=>b.onclick=()=>{NAV=[{v:'home'}];FORM=null;$('#drawer').classList.remove('on');render()});
@@ -611,9 +621,12 @@ const _oldCsv=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
 
 // ================= Sincronización con Google Sheets / Drive =================
 let SYNCING=false,ERR='';
-function status(){const p=Object.values(REG).filter(r=>r.pend).length,b=$('#badge');
-  $('#syncBtn').classList.toggle('spin',SYNCING);
-  if(p){b.textContent=p;b.classList.remove('hide','warn')}else if(!api()||ERR){b.textContent='!';b.classList.remove('hide');b.classList.add('warn')}else b.classList.add('hide')}
+function status(){const p=Object.values(REG).filter(r=>r.pend).length,b=$('#badge'),btn=$('#syncBtn');
+  btn.classList.toggle('spin',SYNCING);b.classList.remove('hide','ok','pend','err');
+  let st;if(!api()||ERR)st='err';else if(p)st='pend';else st='ok';
+  b.classList.add(st);b.textContent=st==='ok'?'✓':st==='pend'?p:'!';
+  btn.title=st==='ok'?'Todo sincronizado':st==='pend'?`${p} registros por subir`:'No se pudo sincronizar';
+  const dot=$('#dSyncSt');if(dot)dot.innerHTML=`<span class="sdot ${st}"></span>${btn.title}`}
 async function sync(manual){const url=api();
   if(!url){status();if(manual)toast('Sin conexión configurada');return}
   if(SYNCING)return;SYNCING=true;status();
@@ -680,12 +693,17 @@ async function exportXLSX(eqs){toast('Preparando Excel…');
 
 // ================= Instalar =================
 let DEFER=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e});
-addEventListener('appinstalled',()=>{DEFER=null;toast('App instalada ✔');render()});
-const instalada=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;autoInst()});
+addEventListener('appinstalled',()=>{DEFER=null;$('#instSheet').classList.remove('on');toast('App instalada ✔');render();updInst()});
+const instalada=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true;
+function updInst(){$$('.inst-only').forEach(x=>x.classList.toggle('hide',instalada()))}
+let autoShown=false;
+function autoInst(){if(instalada()||autoShown)return;try{if(sessionStorage.getItem('instVista'))return;sessionStorage.setItem('instVista','1')}catch(e){}
+  autoShown=true;setTimeout(()=>{if(!instalada()&&!FORM)instalar()},1800)}
 async function instalar(){
   if(instalada())return toast('La app ya está instalada en este teléfono');
-  if(DEFER){DEFER.prompt();const r=await DEFER.userChoice;DEFER=null;if(r.outcome==='accepted')toast('Instalando…');return}
+  if(DEFER){$('#instTxt').innerHTML=`<p>Instálela una sola vez. Queda como app en su teléfono, siempre en línea y se actualiza sola.</p><button class="go" id="instGo">Instalar ahora</button>`;
+    $('#instSheet').classList.add('on');$('#instGo').onclick=async()=>{$('#instSheet').classList.remove('on');DEFER.prompt();const r=await DEFER.userChoice;DEFER=null;if(r.outcome==='accepted')toast('Instalando…')};return}
   const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),
     inapp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|wv\)|; wv|Claude/i.test(ua),url=location.href.split('?')[0];
   let h;
@@ -703,6 +721,7 @@ if('serviceWorker' in navigator){let reloaded=false;
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const up=()=>reg.update().catch(()=>{});setInterval(up,5*60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up()})}).catch(()=>{}))}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+updInst();setTimeout(()=>{if(!instalada()&&!DEFER)autoInst()},6000);
 (async()=>{const t0=Date.now();
   try{await openDB();await loadAll();render();status();await Promise.race([sync(),new Promise(r=>setTimeout(r,6000))])}
   catch(e){$('#main').innerHTML='<div class="empty">Este navegador no permite guardar datos. Abra la app en Chrome o Safari.</div>'}
