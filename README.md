@@ -1,4 +1,4 @@
-# Reparación Grúas Terex — App + Google Sheets
+# Tareas Reparación Maquinaria — Grúas Terex (App + Google Sheets)
 
 Equipos: 10113119 · RT780 (serie 15757) · 10113298 · RT775 (serie 14800) · 10113118 · RT670 (serie 160116)
 
@@ -33,3 +33,7 @@ Si después cambia `Codigo.gs`: Implementar → Administrar implementaciones →
 
 ## Actualizar las tareas
 `data.js` y la pestaña TAREAS salen de `TAREAS_REPARACION_GRUAS_TEREX-OFICIAL.xlsx` y deben tener los mismos ID_TAREA. Si cambian las tareas, cambie también la versión en `sw.js` (`gruas-terex-v3`).
+
+## Fotos obligatorias
+Toda tarea exige foto (Todo bien, Requiere corrección y No aplica). Las correcciones exigen además la foto de corregido para cerrarse. La ficha del equipo exige IMAGEN_MAQUINARIA. Todas se guardan en Drive: Reparación maquinaria industrial / Grúas Terex / <modelo - equipo>.
+La hoja crea sola la pestaña INFORMES (horómetro, estatus, técnico CCAM) la primera vez.

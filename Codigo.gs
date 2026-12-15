@@ -6,6 +6,8 @@
  */
 const HOJA = 'TAREAS';
 const HIST = 'HISTORIAL';
+const INF = 'INFORMES';
+const INF_COLS = ['ID','EQUIPO','MODELO','IMAGEN_MAQUINARIA','HOROMETRO','ESTATUS_INFORME','TIPO_INSPECCION','FECHA_INSPECCION','FICHA_TECNICO_CCAM','TECNICO_CCAM','ACTUALIZADO','TS'];
 const CARPETA = 'Reparación maquinaria industrial';      // carpeta principal en Mi unidad
 const CARPETA_ID = '1MOOwdZWRo4tqAm3n7XXfQTsn6JEbGhv4';   // id de esa carpeta (si se borra, se busca por nombre)
 const TIPO_DEFECTO = 'Grúas Terex';                        // tipo de equipo si la fila no indica otro
@@ -29,6 +31,7 @@ function configurar() {
   const tipos = sh.getRange(2, 17, n - 1, 1).getValues();
   const ids = sh.getRange(2, 1, n - 1, 1).getValues();
   sh.getRange(2, 17, n - 1, 1).setValues(tipos.map((t, i) => [t[0] || (ids[i][0] ? TIPO_DEFECTO : '')]));
+  hojaInf_();
   const f = sub_(carpeta_(), TIPO_DEFECTO);
   Logger.log('Listo. Fotos en: ' + f.getUrl());
 }
@@ -46,7 +49,13 @@ function doGet() {
       ts: Number(String(r[15]).replace(/\D/g, '')) || 0
     });
   }
-  return json_({ ok: true, registros: out, hora: Date.now() });
+  const iv = hojaInf_().getDataRange().getDisplayValues(), informes = [];
+  for (let i = 1; i < iv.length; i++) {
+    const r = iv[i]; if (!r[0]) continue;
+    informes.push({ id: r[0], equipo: r[1], modelo: r[2], imagen: idDe_(r[3]), horometro: r[4], estatus: r[5], tipo: r[6],
+      fechaInsp: iso_(r[7]), fichaCCAM: r[8], tecnicoCCAM: r[9], ts: Number(String(r[11]).replace(/\D/g, '')) || 0 });
+  }
+  return json_({ ok: true, registros: out, informes: informes, hora: Date.now() });
 }
 
 function doPost(e) {
@@ -54,6 +63,7 @@ function doPost(e) {
   lock.waitLock(30000);
   try {
     const d = JSON.parse(e.postData.contents);
+    if (String(d.id).indexOf('INF-') === 0) return json_(guardarInforme_(d));
     const sh = SpreadsheetApp.getActive().getSheetByName(HOJA);
     const ids = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(x => String(x[0]));
     const i = ids.indexOf(d.id);
@@ -97,6 +107,32 @@ function subir_(v, info, tipo) {
   f.setDescription(info[3] + ' | ' + info[4]);
   f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); // para ver la foto en la app
   return f.getId();
+}
+function hojaInf_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(INF);
+  if (!sh) {
+    sh = ss.insertSheet(INF);
+    sh.getRange(1, 1, 1, INF_COLS.length).setValues([INF_COLS]).setFontWeight('bold').setFontColor('#ffffff').setBackground('#212121');
+    sh.getRange('A:L').setNumberFormat('@'); sh.setFrozenRows(1);
+  }
+  return sh;
+}
+function guardarInforme_(d) {
+  const sh = hojaInf_();
+  const ids = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(x => String(x[0])) : [];
+  let fila = ids.indexOf(d.id) + 2;
+  if (fila < 2) fila = sh.getLastRow() + 1;
+  const ts = Number(d.ts) || Date.now();
+  const tsHoja = Number(sh.getRange(fila, 12).getValue()) || 0;
+  if (tsHoja > ts) return { ok: true, ignorado: true };
+  const info = [d.id, d.equipo, d.modelo, 'Informe', 'Imagen maquinaria'];
+  info[16] = TIPO_DEFECTO;
+  const img = subir_(d.imagen, info, 'maquinaria');
+  sh.getRange(fila, 1, 1, 12).setValues([[d.id, String(d.equipo || ''), d.modelo || '', url_(img), String(d.horometro || ''), d.estatus || '',
+    d.tipo || 'Reparación', dmy_(d.fechaInsp), String(d.fichaCCAM || ''), d.tecnicoCCAM || '',
+    Utilities.formatDate(new Date(), TZ, 'dd/MM/yyyy HH:mm'), String(ts)]]);
+  return { ok: true, imagen: img };
 }
 function carpeta_() {
   const p = PropertiesService.getScriptProperties();
