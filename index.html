@@ -695,15 +695,15 @@ async function exportXLSX(eqs){toast('Preparando Excel…');
 // ================= Instalar =================
 let DEFER=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(ANDROID&&!CHROME)return;DEFER=e;updInst();if(cur().v==='home')render();autoInst()});
-addEventListener('appinstalled',()=>{DEFER=null;YA_INST=true;try{localStorage.setItem('instalada','1')}catch(e){}$('#instSheet').classList.remove('on');toast('App instalada ✔');render();updInst()});
+addEventListener('appinstalled',()=>{DEFER=null;YA_INST=true;$('#instSheet').classList.remove('on');toast('App instalada ✔');render();updInst()});
 const instalada=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches||navigator.standalone===true;
 let YA_INST=false;
 const UA=navigator.userAgent,ANDROID=/Android/i.test(UA);
 const CHROME=ANDROID&&/Chrome\/\d+/.test(UA)&&!/EdgA|EdgiOS|SamsungBrowser|OPR\/|Firefox|FxiOS|YaBrowser|UCBrowser|MiuiBrowser|HeyTap|; wv\)|FBAN|FBAV|Instagram|WhatsApp/i.test(UA);
 const CHROME_URL='intent://maquinaria718.github.io/Reparacion_Gruas_Terex/#Intent;scheme=https;package=com.android.chrome;end';
 async function checkInst(){try{if(navigator.getInstalledRelatedApps){const r=await navigator.getInstalledRelatedApps();YA_INST=r.length>0}}catch(e){}
-  try{if(localStorage.getItem('instalada')==='1')YA_INST=true}catch(e){}updInst();if(cur().v==='home')render()}
-function puedeInst(){if(instalada()||YA_INST)return false;if(ANDROID)return !CHROME||!!DEFER;return /iPhone|iPad|iPod/i.test(UA)}
+  try{localStorage.removeItem('instalada')}catch(e){}updInst();if(cur().v==='home')render()}
+function puedeInst(){if(instalada()||YA_INST)return false;if(ANDROID)return true;return /iPhone|iPad|iPod/i.test(UA)}
 function updInst(){const hide=!puedeInst();$$('.inst-only').forEach(x=>x.classList.toggle('hide',hide))}
 let autoShown=false;
 function autoInst(){if(!puedeInst()||autoShown)return;try{if(sessionStorage.getItem('instVista'))return;sessionStorage.setItem('instVista','1')}catch(e){}
@@ -720,7 +720,7 @@ async function instalar(){
   if(inapp)h=`<p>Este enlace se abrió <b>dentro de otra aplicación</b> (WhatsApp, Facebook…), y ahí no se puede instalar.</p>
     <ol><li>Toque el menú <b>⋮</b> o <b>···</b> de arriba.</li><li>Elija <b>Abrir en Chrome</b>${ios?' (o en Safari)':''}.</li><li>Ya en ${ios?'Safari':'Chrome'}, toque de nuevo <b>Instalar</b>.</li></ol><div class="url">${url}</div>`;
   else if(ios)h=`<ol><li>Abra este enlace en <b>Safari</b>.</li><li>Toque el botón <b>Compartir</b> <span class="ico">⬆︎</span> (abajo al centro).</li><li>Baje y elija <b>Agregar a pantalla de inicio</b>.</li><li>Toque <b>Agregar</b>.</li></ol>`;
-  else h=`<p>Esta app <b>ya está instalada</b> en este teléfono (o se está instalando). Ábrala desde su pantalla de inicio: <b>Reparación tareas grúas</b>.</p><p class="help">No use "Agregar a la pantalla principal" del menú: eso crea un segundo ícono.</p>`;
+  else h=`<ol><li>Toque el menú <b>⋮</b> de Chrome (arriba a la derecha).</li><li>Elija <b>Instalar aplicación</b>.</li><li>Confirme con <b>Instalar</b>.</li></ol><p class="help">Si en el menú dice <b>Abrir aplicación</b>, ya está instalada: no la instale otra vez. <b>No use "Agregar a la pantalla principal"</b>, eso crea un segundo ícono.</p>`;
   $('#instTxt').innerHTML=h;$('#instSheet').classList.add('on')}
 $('#instOk').onclick=()=>$('#instSheet').classList.remove('on');
 $('#instSheet').onclick=e=>{if(e.target.id==='instSheet')$('#instSheet').classList.remove('on')};
