@@ -706,8 +706,8 @@ async function checkInst(){try{if(navigator.getInstalledRelatedApps){const r=awa
 function puedeInst(){if(instalada()||YA_INST)return false;if(ANDROID)return true;return /iPhone|iPad|iPod/i.test(UA)}
 function updInst(){const hide=!puedeInst();$$('.inst-only').forEach(x=>x.classList.toggle('hide',hide))}
 let autoShown=false;
-function autoInst(){if(!puedeInst()||autoShown)return;try{if(sessionStorage.getItem('instVista'))return;sessionStorage.setItem('instVista','1')}catch(e){}
-  autoShown=true;setTimeout(()=>{if(!instalada()&&!FORM)instalar()},1800)}
+function autoInst(){if(!puedeInst()||FORM)return;
+  if(DEFER||autoShown!==true){autoShown=true;instalar()}}
 async function instalar(){
   if(instalada())return toast('La app ya está instalada en este teléfono');
   if(YA_INST){$('#instTxt').innerHTML=`<p>La app <b>ya está instalada</b> en este teléfono. No la instale otra vez: búsquela en su pantalla de inicio como <b>Reparación tareas grúas</b>. Las actualizaciones le llegan solas.</p>`;$('#instSheet').classList.add('on');return}
@@ -731,7 +731,7 @@ if('serviceWorker' in navigator){let reloaded=false;
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
     const up=()=>reg.update().catch(()=>{});setInterval(up,5*60000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up()})}).catch(()=>{}))}
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
-checkInst();updInst();
+checkInst();updInst();setTimeout(autoInst,400);
 (async()=>{const t0=Date.now();
   try{await openDB();await loadAll();render();status();await Promise.race([sync(),new Promise(r=>setTimeout(r,6000))])}
   catch(e){$('#main').innerHTML='<div class="empty">Este navegador no permite guardar datos. Abra la app en Chrome o Safari.</div>'}
