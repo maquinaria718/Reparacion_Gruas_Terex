@@ -197,7 +197,14 @@ textarea.inp{min-height:84px;resize:vertical}
 .rev.on .bx:after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
 .rev .tx{display:flex;flex-direction:column}.rev .tx b{font-size:15px}.rev .tx small{font-size:12px;color:var(--mut);margin-top:2px}
 .rv{display:flex;gap:4px;margin-top:5px}.rv span{font-size:10px;font-weight:900;padding:2px 6px;border-radius:3px;background:#EEF0F1;color:#9AA3A8;letter-spacing:.3px}
-.rv span.on{background:#E3F1E9;color:var(--ok)}
+.rv span.on{background:#E3F1E9;color:var(--ok)}.rv span.no{background:#FBE4E4;color:#C62828}
+.rev2{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1.5px solid var(--ln);border-radius:12px;margin-bottom:8px}
+.rev2 .tx{flex:1;display:flex;flex-direction:column;min-width:0}.rev2 .tx b{font-size:15px}.rev2 .tx small{font-size:12px;color:var(--mut);margin-top:2px}
+.rev2 .op{display:flex;align-items:center;gap:6px;border:1.5px solid var(--ln);background:#fff;border-radius:10px;padding:8px 10px;font-size:18px;font-weight:900;color:#9AA3A8}
+.rev2 .op .bx{width:22px;height:22px;border-radius:6px;border:2px solid #B9C0C4;display:flex;align-items:center;justify-content:center}
+.rev2 .op.si.on{border-color:var(--ok);color:var(--ok);background:#F1F8F4}.rev2 .op.si.on .bx{background:var(--ok);border-color:var(--ok)}
+.rev2 .op.no.on{border-color:#C62828;color:#C62828;background:#FDF1F1}.rev2 .op.no.on .bx{background:#C62828;border-color:#C62828}
+.rev2 .op.on .bx:after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
 .inst{display:flex;align-items:center;gap:12px;margin:14px 14px 0;background:#fff;border-radius:var(--r);padding:12px 14px;box-shadow:0 1px 3px rgba(23,42,54,.08);border-left:4px solid var(--or)}
 .inst img{width:42px;height:42px;border-radius:10px}
 .inst div{flex:1;display:flex;flex-direction:column}.inst b{font-size:15px}.inst span{font-size:12px;color:var(--mut)}
@@ -232,6 +239,9 @@ textarea.inp{min-height:84px;resize:vertical}
 .falta .pt span:nth-child(2){flex:1}.falta .pt i{font-style:normal;font-size:11px;color:var(--or);font-weight:900}
 .falta .pt .dot{width:8px;height:8px;border-radius:50%;flex:none}
 .acc-list{margin-top:4px}.sys{cursor:pointer}.sys .ar{color:#9AA3A8}
+.step.sys{background:var(--nv)}.step.sys .t1{color:#fff}.step.sys .t2{color:#AEB9C0}.step.sys .ar{color:#fff}
+.step.sys .bar{background:rgba(255,255,255,.18)}.step.sys .num{background:transparent;color:#fff;border-color:#fff}.step.sys .num.f{background:var(--ok);border-color:var(--ok)}
+.step.sys+.sys-body,.step.sys{border-bottom-color:rgba(255,255,255,.08)}
 .sys-body{background:#FAFAF8;border-top:1px solid #EEEEEA}.sys-body .tr{background:transparent}
 .fsel{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px 10px}
 .fsel label span{display:block;font-size:11px;font-weight:900;letter-spacing:1px;color:var(--mut);text-transform:uppercase;margin:0 0 4px 2px}
@@ -367,7 +377,8 @@ const stOf=id=>{const r=REG[id];return r&&!r.borrar&&r.estado||''};
 const pct=x=>Math.round(x*1000)/10+'%';
 const allT=e=>e.grupos.flatMap(g=>g.t.map(t=>({t,g:g.n})));
 const gT=g=>g.t.map(t=>({t}));
-const revDots=r=>`<div class="rv">${REVS.map(([k,l])=>`<span class="${r[k]?'on':''}" title="${l}">${l==='CCAM'?'CCAM':l.split(' ').pop()==='taller'?'Taller':'Operación'}</span>`).join('')}</div>`;
+const revV=x=>!x?'':String(x).startsWith('✗')?'no':'si';
+const revDots=r=>`<div class="rv">${REVS.map(([k,l])=>`<span class="${revV(r[k])==='si'?'on':revV(r[k])==='no'?'no':''}" title="${l}">${l==='CCAM'?'CCAM':l.split(' ').pop()==='taller'?'Taller':'Operación'}</span>`).join('')}</div>`;
 function stats(list){let d=0;const c={'':0,OK:0,COR:0,CORR:0,NA:0};list.forEach(x=>{const s=stOf(x.t[0]);c[s]++;if(isDone(REG[x.t[0]]))d++});c.all=list.length;return{n:list.length,d,p:list.length?d/list.length:0,c}}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2400)}
 const CH='<span class="chev">»</span>';
@@ -446,7 +457,7 @@ function vEquipo(v){const eq=v.eq,e=DATA[eq],inf=REG['INF-'+eq]||{},all=allT(e),
       ${v.open.pend?(nPend?pend.map(x=>`<div class="pg"><button class="acc2" data-acc="p${x.gi}"><span>${esc(x.g.n)}</span><em>${x.t.length}</em><span class="ar ${v.open['p'+x.gi]?'up':''}">▾</span></button>
         ${v.open['p'+x.gi]?x.t.map(t=>{const st=stOf(t[0]);return `<div class="pt" data-id="${t[0]}"><span class="dot c-${st}"></span><span>${descT(t[1])}</span>${st?`<i>${LBL[st]}</i>`:''}</div>`}).join(''):''}</div>`).join(''):'<div style="padding:6px 0">Todas las tareas están completas ✔</div>'):''}</div>
      <div class="sh"><h3>${CH}Revisiones</h3></div>
-     <div class="card">${REVS.map(([k,l],i)=>{const hechas=all.filter(x=>stOf(x.t[0])),rv=hechas.filter(x=>REG[x.t[0]][k]).length,p=hechas.length?rv/hechas.length:0;
+     <div class="card">${REVS.map(([k,l],i)=>{const hechas=all.filter(x=>stOf(x.t[0])),rv=hechas.filter(x=>revV(REG[x.t[0]][k])==='si').length,p=hechas.length?rv/hechas.length:0;
        return `<div class="step" style="cursor:default"><span class="num ${i===1?'n':''}">${i+1}</span><div class="tx"><div class="t1">${l}</div><div class="t2">${rv} de ${hechas.length} tareas trabajadas</div><div class="bar"><i style="width:${pct(p)}"></i></div></div><span class="p">${pct(p)}</span></div>`}).join('')}</div>`;
   }else{
     h+=`<div class="search">${IC.search}<input type="search" id="q" placeholder="Buscar tarea, componente o técnico" value="${esc(v.q||'')}"></div>
@@ -509,15 +520,16 @@ function vTask(v){const {e,g,t}=findTask(v.id);
      <div class="f"><div class="lbl">Fecha de corrección</div><input type="date" class="inp" id="fFechaCorr" value="${F.fechaCorr}"></div>
      ${photoField('fotoDespues','Foto ya corregido',true,'Sin esta foto la tarea queda "Por corregir" y no suma al avance.')}</div>`;
     h+=`<div class="fs"><h4>${CH}Técnico responsable</h4><div class="f"><div class="lbl">Técnico <span class="req">*</span></div>${tecField(F.mecanico)}</div></div>
-    <div class="fs"><h4>${CH}Revisión</h4>${REVS.map(([k,l])=>`<label class="rev ${F[k]?'on':''}"><input type="checkbox" data-rev="${k}" ${F[k]?'checked':''}><span class="bx"></span><span class="tx"><b>${l}</b><small>${F[k]?esc(F[k]):'Sin revisar'}</small></span></label>`).join('')}
+    <div class="fs"><h4>${CH}Revisión</h4>${REVS.map(([k,l])=>{const e=revV(F[k]);return `<div class="rev2"><div class="tx"><b>${l}</b><small>${F[k]?esc(String(F[k]).replace(/^✗\s*/,'')):'Sin revisar'}</small></div><button type="button" class="op si ${e==='si'?'on':''}" data-rev="${k}" data-val="si"><span class="bx"></span>✓</button><button type="button" class="op no ${e==='no'?'on':''}" data-rev="${k}" data-val="no"><span class="bx"></span>✗</button></div>`}).join('')}
      <div class="help">Al marcar se guarda el nombre del usuario de este teléfono (${esc(mec()||'sin configurar')}) y la fecha.</div></div>`}
   h+=`<div class="err" id="err"></div>${F.existe?'<button class="del" id="fDel">Borrar registro de esta tarea</button>':''}`;
   $('#main').innerHTML=h;
   $$('[data-st]').forEach(b=>b.onclick=()=>{keep();const k=b.dataset.st;F.estado=k==='COR'&&F.fotoDespues?'CORR':k;vTask(v)});
   bindPhotos(()=>vTask(v));
-  $$('[data-rev]').forEach(c=>c.onchange=()=>{keep();const k=c.dataset.rev;const who=(mec()||'').trim();
-    if(c.checked&&!who){c.checked=false;openDrawer();return toast('Escriba su nombre en “Usuario de este teléfono”')}
-    F[k]=c.checked?`${who} · ${fmtD(today())}`:'';vTask(v)});
+  $$('[data-rev]').forEach(c=>c.onclick=()=>{keep();const k=c.dataset.rev,val=c.dataset.val;const who=(mec()||'').trim();
+    if(revV(F[k])===val){F[k]='';return vTask(v)}
+    if(!who){openDrawer();return toast('Escriba su nombre en “Usuario de este teléfono”')}
+    F[k]=(val==='no'?'✗ ':'')+`${who} · ${fmtD(today())}`;vTask(v)});
   if($('#fDel'))$('#fDel').onclick=async()=>{if(!confirm('¿Borrar el registro de esta tarea?'))return;await put({id:v.id,borrar:true,estado:'',pend:true,ts:Date.now()});toast('Registro borrado');back();sync()};
   showBar(back,saveTask);
 }
@@ -685,7 +697,7 @@ async function exportXLSX(eqs){toast('Preparando Excel…');
       gr.getCell(3).numFmt='0.00%';r++;
       for(const t of g.t){const rec=REG[t[0]],s2=stOf(t[0]),row=ws.getRow(r);
         row.getCell(1).value=s2?fmtD(rec.fechaFin||rec.fecha):'';row.getCell(2).value=t[1];row.getCell(3).value=1/N;row.getCell(3).numFmt='0.00%';
-        REVS.forEach(([kk],i)=>{row.getCell(4+i).value=s2&&rec[kk]?'☑':'☐'});
+        REVS.forEach(([kk],i)=>{const e=s2?revV(rec[kk]):'';row.getCell(4+i).value=e==='si'?'✓':e==='no'?'✗':'☐'});
         row.getCell(7).value=s2?[LBL[s2],rec.mecanico,rec.obs].filter(Boolean).join(' · '):'';
         for(let c=1;c<=7;c++){const x=row.getCell(c);x.font={name:'Calibri',size:[4,5,6].includes(c)?13:10,color:c>=4&&c<=6&&x.value==='☑'?{argb:'FF2E8B57'}:undefined};x.alignment=C;x.border=B}
         r++}}
