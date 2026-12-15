@@ -197,6 +197,18 @@ textarea.inp{min-height:84px;resize:vertical}
 .rev .tx{display:flex;flex-direction:column}.rev .tx b{font-size:15px}.rev .tx small{font-size:12px;color:var(--mut);margin-top:2px}
 .rv{display:flex;gap:4px;margin-top:5px}.rv span{font-size:10px;font-weight:900;padding:2px 6px;border-radius:3px;background:#EEF0F1;color:#9AA3A8;letter-spacing:.3px}
 .rv span.on{background:#E3F1E9;color:var(--ok)}
+.inst{display:flex;align-items:center;gap:12px;margin:14px 14px 0;background:#fff;border-radius:var(--r);padding:12px 14px;box-shadow:0 1px 3px rgba(23,42,54,.08);border-left:4px solid var(--or)}
+.inst img{width:42px;height:42px;border-radius:10px}
+.inst div{flex:1;display:flex;flex-direction:column}.inst b{font-size:15px}.inst span{font-size:12px;color:var(--mut)}
+.inst button{background:var(--or);color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:900;font-size:14px}
+#instSheet{position:fixed;inset:0;z-index:85;background:rgba(12,24,32,.55);display:none;align-items:flex-end;justify-content:center}
+#instSheet.on{display:flex}
+#instSheet .pn{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));text-align:left}
+#instSheet img{width:56px;height:56px;border-radius:14px;display:block}
+#instSheet h3{margin:12px 0 6px;font-size:19px;font-weight:900}
+#instSheet ol{padding-left:20px;line-height:1.7;font-size:15px}
+#instSheet .url{background:#F0F0ED;border-radius:8px;padding:8px 10px;font-size:12px;word-break:break-all}
+#instSheet button{width:100%;margin-top:14px;background:var(--nv);color:#fff;border:0;border-radius:12px;padding:15px;font-weight:900;font-size:16px}
 .err{background:#FFE9DC;color:#B4470A;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700;margin:0 14px 12px}
 .err:empty{display:none}
 .del{display:block;margin:6px auto 20px;background:none;border:0;color:#B4470A;font-weight:700;font-size:14px}
@@ -269,6 +281,7 @@ textarea.inp{min-height:84px;resize:vertical}
   <div class="top"><img src="img/logo-blanco.png" alt="Pantaleon"><b>Tareas de Reparación</b><small id="dMec"></small></div>
   <button class="it" data-go="home"><span class="chev">»</span>Equipos</button>
   <button class="it" id="dCsv"><span class="chev">»</span>Exportar avance (Excel)</button>
+  <button class="it" id="dInst"><span class="chev">»</span>Instalar app en este teléfono</button>
   <button class="it" id="dSync"><span class="chev">»</span>Sincronizar ahora</button>
   <div class="cfg">
     <div class="lbl">Mecánico</div><input class="inp" id="cfgMec" placeholder="Nombre y apellido">
@@ -280,6 +293,7 @@ textarea.inp{min-height:84px;resize:vertical}
 <div id="draw"><div class="cv"><canvas id="cv"></canvas></div>
   <div class="tb"><button id="dwCancel">Cancelar</button><button id="dwUndo">Deshacer</button><button class="sv" id="dwOk">Listo</button></div></div>
 <input type="file" accept="image/*" capture="environment" id="camera" hidden>
+<div id="instSheet"><div class="pn"><img src="icon-192.png" alt=""><h3>Instalar la app</h3><div id="instTxt"></div><button id="instOk">Entendido</button></div></div>
 <div class="toast" id="toast"></div>
 
 <script src="config.js"></script>
@@ -353,6 +367,7 @@ function vHome(){header('Tareas de Reparación','Temporada 2026-2027',false);
    <h2>${CH}REPARACIÓN <span class="o">MAQUINARIA</span></h2><p>Seguimiento diario de la reparación, tarea por tarea.</p></section>
    <div class="kpis"><div class="kpi"><b class="o">${pct(s.p)}</b><span>Avance general</span></div><div class="kpi"><b>${s.d}</b><span>Terminadas</span></div>
    <div class="kpi"><b>${s.c.COR}</b><span>Por corregir</span></div><div class="kpi"><b>${s.c['']}</b><span>Pendientes</span></div></div>
+   ${instalada()?'':`<div class="inst"><img src="icon-192.png" alt=""><div><b>Instale la app en su teléfono</b><span>Una sola vez. Se actualiza sola.</span></div><button id="btnInst">Instalar</button></div>`}
    <div class="sh"><h3>${CH}Equipos</h3></div>`;
   ORDER.forEach((k,i)=>{const e=DATA[k],st=stats(allT(e)),inf=REG['INF-'+k]||{};
     h+=`<div class="card eq" data-eq="${k}">${inf.imagen?`<div class="thumb" style="background-image:url('${src(inf.imagen)}')"></div>`:`<div class="num ${i%2?'n':''}">${i+1}</div>`}
@@ -360,6 +375,7 @@ function vHome(){header('Tareas de Reparación','Temporada 2026-2027',false);
     <div class="pc"><b>${pct(st.p)}</b><small>${esc(inf.estatus||'En proceso')}</small></div></div>`});
   $('#main').innerHTML=h+foot();
   $$('.eq').forEach(d=>d.onclick=()=>go({v:'inf',eq:d.dataset.eq}));
+  if($('#btnInst'))$('#btnInst').onclick=instalar;
 }
 
 // ================= Equipo: ruta a la cima =================
@@ -534,6 +550,7 @@ function openDrawer(){$('#cfgMec').value=mec();$('#dMec').textContent=mec()||'Me
 $('#drawer').onclick=e=>{if(e.target.id==='drawer')$('#drawer').classList.remove('on')};
 $$('[data-go]').forEach(b=>b.onclick=()=>{NAV=[{v:'home'}];FORM=null;$('#drawer').classList.remove('on');render()});
 $('#cfgSave').onclick=()=>{ls('mecanico',$('#cfgMec').value.trim());$('#drawer').classList.remove('on');toast('Nombre guardado')};
+$('#dInst').onclick=()=>{$('#drawer').classList.remove('on');instalar()};
 $('#dSync').onclick=()=>{$('#drawer').classList.remove('on');sync(true)};
 $('#dCsv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const rows=[['EQUIPO','MODELO','ID_TAREA','SISTEMA','DESCRIPCION_TAREA','COMPONENTE','ORIGEN_TAREA','ESTADO','FECHA_INICIO','FECHA_FIN','FECHA_CORRECCION','MECANICO','OBSERVACIONES','FOTO','FOTO_CORREGIDO','REV_SUP_TALLER','REV_SUP_OPERACION','REV_CCAM']];
@@ -570,6 +587,25 @@ $('#syncBtn').onclick=()=>sync(true);
 addEventListener('online',()=>sync());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
 setInterval(()=>sync(),30000);
+
+// ================= Instalar =================
+let DEFER=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e});
+addEventListener('appinstalled',()=>{DEFER=null;toast('App instalada ✔');render()});
+const instalada=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+async function instalar(){
+  if(instalada())return toast('La app ya está instalada en este teléfono');
+  if(DEFER){DEFER.prompt();const r=await DEFER.userChoice;DEFER=null;if(r.outcome==='accepted')toast('Instalando…');return}
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),
+    inapp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|wv\)|; wv|Claude/i.test(ua),url=location.href.split('?')[0];
+  let h;
+  if(inapp)h=`<p>Este enlace se abrió <b>dentro de otra aplicación</b> (WhatsApp, Facebook…), y ahí no se puede instalar.</p>
+    <ol><li>Toque el menú <b>⋮</b> o <b>···</b> de arriba.</li><li>Elija <b>Abrir en Chrome</b>${ios?' (o en Safari)':''}.</li><li>Ya en ${ios?'Safari':'Chrome'}, toque de nuevo <b>Instalar</b>.</li></ol><div class="url">${url}</div>`;
+  else if(ios)h=`<ol><li>Abra este enlace en <b>Safari</b>.</li><li>Toque el botón <b>Compartir</b> <span class="ico">⬆︎</span> (abajo al centro).</li><li>Baje y elija <b>Agregar a pantalla de inicio</b>.</li><li>Toque <b>Agregar</b>.</li></ol>`;
+  else h=`<ol><li>Toque el menú <b>⋮</b> de Chrome (arriba a la derecha).</li><li>Elija <b>Instalar aplicación</b> o <b>Agregar a la pantalla principal</b>.</li><li>Confirme con <b>Instalar</b>.</li></ol><p class="help">Si no aparece, abra el enlace en <b>Google Chrome</b>.</p>`;
+  $('#instTxt').innerHTML=h;$('#instSheet').classList.add('on')}
+$('#instOk').onclick=()=>$('#instSheet').classList.remove('on');
+$('#instSheet').onclick=e=>{if(e.target.id==='instSheet')$('#instSheet').classList.remove('on')};
 
 // ================= Arranque =================
 if('serviceWorker' in navigator){let reloaded=false;
