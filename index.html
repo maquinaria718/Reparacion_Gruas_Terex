@@ -281,6 +281,7 @@ textarea.inp{min-height:84px;resize:vertical}
 .toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--nv);color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;font-weight:700;z-index:95;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center;border-left:4px solid var(--or)}
 .toast.on{opacity:1}
 .empty{padding:40px 20px;text-align:center;color:var(--mut)}
+.cod{color:var(--or);font-weight:900;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -443,7 +444,7 @@ function vEquipo(v){const eq=v.eq,e=DATA[eq],inf=REG['INF-'+eq]||{},all=allT(e),
      <div class="estado">${[['','Pendientes'],['COR','Por corregir'],['CORR','Corregidas'],['OK','Todo bien'],['NA','No aplica'],['all','Todas']].map(([k,l])=>`<button class="est ${k||'P'} ${k}" data-f="${k}"><b>${s.c[k]}</b><span>${l}</span></button>`).join('')}</div>
      <div class="falta"><button class="acc" data-acc="pend"><b>${CH}TAREAS POR REPARAR (${nPend})</b><span class="ar ${v.open.pend?'up':''}">▾</span></button>
       ${v.open.pend?(nPend?pend.map(x=>`<div class="pg"><button class="acc2" data-acc="p${x.gi}"><span>${esc(x.g.n)}</span><em>${x.t.length}</em><span class="ar ${v.open['p'+x.gi]?'up':''}">▾</span></button>
-        ${v.open['p'+x.gi]?x.t.map(t=>{const st=stOf(t[0]);return `<div class="pt" data-id="${t[0]}"><span class="dot c-${st}"></span><span>${esc(t[1])}</span>${st?`<i>${LBL[st]}</i>`:''}</div>`}).join(''):''}</div>`).join(''):'<div style="padding:6px 0">Todas las tareas están completas ✔</div>'):''}</div>
+        ${v.open['p'+x.gi]?x.t.map(t=>{const st=stOf(t[0]);return `<div class="pt" data-id="${t[0]}"><span class="dot c-${st}"></span><span>${descT(t[1])}</span>${st?`<i>${LBL[st]}</i>`:''}</div>`}).join(''):''}</div>`).join(''):'<div style="padding:6px 0">Todas las tareas están completas ✔</div>'):''}</div>
      <div class="sh"><h3>${CH}Revisiones</h3></div>
      <div class="card">${REVS.map(([k,l],i)=>{const hechas=all.filter(x=>stOf(x.t[0])),rv=hechas.filter(x=>REG[x.t[0]][k]).length,p=hechas.length?rv/hechas.length:0;
        return `<div class="step" style="cursor:default"><span class="num ${i===1?'n':''}">${i+1}</span><div class="tx"><div class="t1">${l}</div><div class="t2">${rv} de ${hechas.length} tareas trabajadas</div><div class="bar"><i style="width:${pct(p)}"></i></div></div><span class="p">${pct(p)}</span></div>`}).join('')}</div>`;
@@ -469,6 +470,7 @@ function vEquipo(v){const eq=v.eq,e=DATA[eq],inf=REG['INF-'+eq]||{},all=allT(e),
 function tecStats(all){const m={};all.forEach(x=>{const st=stOf(x.t[0]);if(!st)return;const n=REG[x.t[0]].mecanico||'Sin técnico';m[n]=(m[n]||0)+1});
   const L=Object.entries(m).sort((a,b)=>b[1]-a[1]);if(!L.length)return '<div class="empty" style="padding:18px">Aún no hay tareas trabajadas.</div>';
   const mx=L[0][1];return L.map(([n,c],i)=>`<div class="step" style="cursor:default"><span class="num ${i%2?'n':''}">${n.trim()[0]||'?'}</span><div class="tx"><div class="t1">${esc(n)}</div><div class="bar"><i style="width:${c/mx*100}%"></i></div></div><span class="p">${c}</span></div>`).join('')}
+const descT=d=>{const m=String(d).match(/^(.*?)\s*-\s*([A-Z]{2,}[\w-]*\d+)\s*$/);return m?`${esc(m[1])} <span class="cod">${esc(m[2])}</span>`:esc(d)};
 const origenes=e=>[...new Set(allT(e).map(x=>x.t[3]))].sort((a,b)=>a==='CCAM'?-1:b==='CCAM'?1:a.localeCompare(b));
 function drawRows(v,e){v.open=v.open||{};
   const filt=v.f!=='all'||v.q||v.o;
@@ -480,7 +482,7 @@ function drawRows(v,e){v.open=v.open||{};
       <div class="tx"><div class="t1">${esc(g.n)}</div><div class="t2">${gs.d} de ${gs.n} tareas${gs.c.COR?` · ${gs.c.COR} por corregir`:''}${filt?` · ${rows.length} con este filtro`:''}</div><div class="bar"><i style="width:${pct(gs.p)}"></i></div></div>
       <span class="p ${done?'ok':''}">${pct(gs.p)}</span><span class="ar ${open?'up':''}">▾</span></div>`;
     if(open){h+='<div class="sys-body">';rows.forEach(({t})=>{const r=REG[t[0]],st=stOf(t[0]),ph=st&&(r.fotoDespues||r.foto);
-      h+=`<div class="tr" data-id="${t[0]}"><span class="dot c-${st}"></span><div class="tx"><div class="d">${esc(t[1])}</div><div class="s">${esc(t[2])} · ${esc(t[3])}${st&&r.fecha?' · '+fmtD(r.fecha)+(r.fechaFin&&r.fechaFin!==r.fecha?' – '+fmtD(r.fechaFin):''):''}${st&&r.mecanico?' · <b>'+esc(r.mecanico)+'</b>':''}</div>${st?revDots(r):''}</div>${ph?`<div class="ph" style="background-image:url('${src(ph)}')"></div>`:''}<span class="tag t-${st}">${LBL[st]}${r&&r.pend?' <i class="up-'+(ERR?'err':'pend')+'">●</i>':''}</span></div>`});h+='</div>'}});
+      h+=`<div class="tr" data-id="${t[0]}"><span class="dot c-${st}"></span><div class="tx"><div class="d">${descT(t[1])}</div><div class="s">${esc(t[2])} · ${esc(t[3])}${st&&r.fecha?' · '+fmtD(r.fecha)+(r.fechaFin&&r.fechaFin!==r.fecha?' – '+fmtD(r.fechaFin):''):''}${st&&r.mecanico?' · <b>'+esc(r.mecanico)+'</b>':''}</div>${st?revDots(r):''}</div>${ph?`<div class="ph" style="background-image:url('${src(ph)}')"></div>`:''}<span class="tag t-${st}">${LBL[st]}${r&&r.pend?' <i class="up-'+(ERR?'err':'pend')+'">●</i>':''}</span></div>`});h+='</div>'}});
   h+='</div>';
   $('#rows').innerHTML=any?h:'<div class="empty">No hay tareas con este filtro.</div>';
   $$('.sys').forEach(b=>b.onclick=()=>{const k='g'+b.dataset.sys;v.open[k]=!b.querySelector('.ar').classList.contains('up');const y=scrollY;drawRows(v,e);scrollTo(0,y)});
@@ -494,7 +496,7 @@ function vTask(v){const {e,g,t}=findTask(v.id);
     FORM={id:v.id,estado:r.estado||'',foto:r.foto||'',fotoDespues:r.fotoDespues||'',obs:r.obs||'',fecha:r.fecha||today(),fechaFin:r.fechaFin||today(),fechaCorr:r.fechaCorr||today(),mecanico:r.mecanico||(TECS.includes(mec())?mec():''),existe:!!r.estado,revTaller:r.revTaller||'',revOper:r.revOper||'',revCCAM:r.revCCAM||''}}
   header('Registrar tarea',`${e.equipo} · ${t[0]}`,true);
   const F=FORM,sel=F.estado==='CORR'?'COR':F.estado;
-  let h=`<div class="info"><div class="k">${esc(g.n)}</div><h2>${esc(t[1])}</h2><div class="m"><span>${esc(t[2])}</span><span>${esc(t[3])}</span>${F.existe?`<span>${LBL[F.estado]}</span>`:''}</div></div>
+  let h=`<div class="info"><div class="k">${esc(g.n)}</div><h2>${descT(t[1])}</h2><div class="m"><span>${esc(t[2])}</span><span>${esc(t[3])}</span>${F.existe?`<span>${LBL[F.estado]}</span>`:''}</div></div>
   <div class="fs"><h4>${CH}Resultado</h4>
    <div class="seg">${[['OK','Todo bien',IC.ok],['COR','Corregir',IC.warn],['NA','No aplica',IC.na]].map(([k,l,i])=>`<button class="${k} ${sel===k?'on':''}" data-st="${k}">${i}${l}</button>`).join('')}</div></div>`;
   if(sel){
