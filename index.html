@@ -671,40 +671,59 @@ setInterval(()=>sync(),30000);
 
 // ================= Excel tipo check list =================
 function loadScript(u){return new Promise((res,rej)=>{if(window.ExcelJS)return res();const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+const XCAP=31,XLW=92; // filas útiles por hoja impresa; letras por línea en la descripción
+function paginar(e){const pages=[];let pg=[],used=0;const u=t=>Math.max(1,Math.ceil(String(t[1]).length/XLW));
+  const nueva=()=>{pages.push(pg);pg=[];used=0};
+  e.grupos.forEach(g=>{const n=g.t.length;
+    if(used&&XCAP-used<Math.min(4,n+1))nueva();
+    pg.push({k:'g',g,cont:false});used++;
+    for(let i=0;i<n;i++){const t=g.t[i],w=u(t);
+      if(used+w>XCAP){const enPag=pg.filter(x=>x.k==='t'&&x.g===g).length,rest=n-i;
+        let back=rest<4?Math.min(4-rest,Math.max(0,enPag-3)):0;
+        while(back-->0){pg.pop();i--}
+        const sola=pg[pg.length-1].k==='g';if(sola)pg.pop();
+        nueva();pg.push({k:'g',g,cont:!sola});used=1;i--;continue}
+      pg.push({k:'t',t,g,w});used+=w}});
+  if(used+1>XCAP)nueva();pg.push({k:'tot'});pages.push(pg);return pages}
 async function exportXLSX(eqs){toast('Preparando Excel…');
   try{await loadScript('vendor/exceljs.min.js')}catch(e){return toast('No se pudo cargar el generador de Excel (sin internet)')}
-  const wb=new ExcelJS.Workbook();wb.creator='Reparación Maquinaria Industrial';
-  let logoId=null;try{const b=await (await fetch('img/logo.png')).arrayBuffer();logoId=wb.addImage({buffer:b,extension:'png'})}catch(e){}
-  const th={style:'thin',color:{argb:'FF000000'}},B={top:th,left:th,bottom:th,right:th};
-  const C={horizontal:'center',vertical:'middle',wrapText:true};
-  for(const k of eqs){const e=DATA[k],inf=REG['INF-'+k]||{},all=allT(e),N=all.length,st=stats(all);
-    const ws=wb.addWorksheet(`${e.modelo} ${e.equipo}`.slice(0,31),{pageSetup:{paperSize:1,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,margins:{left:.4,right:.4,top:.5,bottom:.5,header:.3,footer:.3},printTitlesRow:'7:7'},views:[{state:'frozen',ySplit:7}]});
-    ws.columns=[{width:12},{width:72},{width:12},{width:11},{width:11},{width:11},{width:30}];
-    ws.mergeCells('A2:D3');ws.mergeCells('A4:D4');ws.mergeCells('A5:D5');ws.mergeCells('A6:D6');ws.mergeCells('E2:G6');
-    ws.getCell('A2').value=`Elemento específico: ${e.equipo} - ${nombreEq(e)}`;
-    ws.getCell('A4').value=`Fecha Inicio: ${fmtD(inf.fechaIni)}`;ws.getCell('A5').value=`Fecha Entrega: ${fmtD(inf.fechaFinRep)}`;
-    ws.getCell('A6').value=`Check list Reparación · Avance ${pct(st.p)} · ${estatusOf(inf)}`;
-    ['A2','A4','A5'].forEach(a=>{ws.getCell(a).font={name:'Calibri',size:11,bold:true};ws.getCell(a).alignment={vertical:'middle'}});
-    ws.getCell('A6').font={name:'Calibri',size:12,bold:true};ws.getCell('A6').alignment=C;
-    for(let r=2;r<=6;r++)for(let c=1;c<=7;c++)ws.getCell(r,c).border=B;
-    if(logoId!==null)ws.addImage(logoId,{tl:{col:4.6,row:2.2},ext:{width:190,height:62}});
-    const hdr=['Fecha','Descripción','Ponderación','Revisión Taller','Revisión Operación','Revisión CCAM','Observaciones'];
-    const hr=ws.getRow(7);hdr.forEach((t,i)=>{const c=hr.getCell(i+1);c.value=t;c.font={name:'Calibri',size:11,bold:true};c.alignment=C;c.border={top:{style:'medium'},left:{style:'medium'},bottom:{style:'medium'},right:{style:'medium'}}});hr.height=30;
-    let r=8;const gcells=[];
-    for(const g of e.grupos){const gr=ws.getRow(r);gr.getCell(2).value=g.n;gr.getCell(3).value={formula:`SUM(C${r+1}:C${r+g.t.length})`};gcells.push('C'+r);
-      for(let c=1;c<=7;c++){const x=gr.getCell(c);x.font={name:'Calibri',size:11,bold:true};x.alignment=C;x.border=B;x.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFD9E1F2'}}}
-      gr.getCell(3).numFmt='0.00%';r++;
-      for(const t of g.t){const rec=REG[t[0]],s2=stOf(t[0]),row=ws.getRow(r);
-        row.getCell(1).value=s2?fmtD(rec.fechaFin||rec.fecha):'';row.getCell(2).value=t[1];row.getCell(3).value=1/N;row.getCell(3).numFmt='0.00%';
-        REVS.forEach(([kk],i)=>{const e=s2?revV(rec[kk]):'';row.getCell(4+i).value=e==='si'?'✓':e==='no'?'✗':'☐'});
-        row.getCell(7).value=s2?[LBL[s2],rec.mecanico,rec.obs].filter(Boolean).join(' · '):'';
-        for(let c=1;c<=7;c++){const x=row.getCell(c);x.font={name:'Calibri',size:[4,5,6].includes(c)?13:10,color:c>=4&&c<=6&&x.value==='☑'?{argb:'FF2E8B57'}:undefined};x.alignment=C;x.border=B}
-        r++}}
-    const tr=ws.getRow(r);tr.getCell(2).value='TOTAL';tr.getCell(3).value={formula:gcells.join('+')};tr.getCell(3).numFmt='0.00%';
-    for(let c=1;c<=7;c++){const x=tr.getCell(c);x.font={name:'Calibri',size:11,bold:true};x.alignment=C;x.border=B}
-    ws.pageSetup.printArea=`A2:G${r}`;ws.headerFooter.oddFooter=`&C Página &P de &N &R ${nombreEq(e)}`;
+  const wb=new ExcelJS.Workbook();wb.creator='Reparación Maquinaria Industrial';wb.calcProperties.fullCalcOnLoad=true;
+  let logoId=null;try{const b=await (await fetch('img/logo-xls.png')).arrayBuffer();logoId=wb.addImage({buffer:b,extension:'png'})}catch(e){}
+  const th={style:'thin',color:{argb:'FF000000'}},B={top:th,left:th,bottom:th,right:th},MB={top:{style:'medium'},left:{style:'medium'},bottom:{style:'medium'},right:{style:'medium'}};
+  const C={horizontal:'center',vertical:'middle',wrapText:true},F=(b,s)=>({name:'Calibri',size:s||11,bold:!!b});
+  for(const k of eqs){const e=DATA[k],inf=REG['INF-'+k]||{},all=allT(e),N=all.length;
+    const ws=wb.addWorksheet(`${e.modelo} ${e.equipo}`.slice(0,31),{pageSetup:{paperSize:1,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,margins:{left:.4,right:.4,top:.4,bottom:.5,header:.2,footer:.25}},views:[{style:'pageLayout'}]});
+    ws.columns=[{width:10},{width:74},{width:12},{width:11},{width:11},{width:11},{width:22}];
+    const pages=paginar(e),first={},rowsOf={};let r=1;
+    pages.forEach((pg,pi)=>{
+      // ---- encabezado completo en cada hoja impresa ----
+      ws.mergeCells(r,1,r+1,4);ws.mergeCells(r+2,1,r+2,4);ws.mergeCells(r+3,1,r+3,4);ws.mergeCells(r+4,1,r+4,4);ws.mergeCells(r,5,r+4,7);
+      ws.getCell(r,1).value=`Elemento específico: ${e.equipo} - ${nombreEq(e).split(' · ')[0]}`;
+      ws.getCell(r+2,1).value=`Fecha Inicio: ${inf.fechaIni?fmtD(inf.fechaIni):''}`;ws.getCell(r+3,1).value=`Fecha Entrega: ${inf.fechaFinRep?fmtD(inf.fechaFinRep):''}`;
+      ws.getCell(r+4,1).value=`Check list Reparación ${nombreEq(e).split(' · ')[0]}`;
+      for(let q=0;q<4;q++){const c=ws.getCell(r+q,1);c.font=F(1);c.alignment={vertical:'middle'}}
+      ws.getCell(r+4,1).font=F(1,12);ws.getCell(r+4,1).alignment=C;
+      for(let q=0;q<5;q++){ws.getRow(r+q).height=15;for(let c=1;c<=7;c++)ws.getCell(r+q,c).border=B}
+      if(logoId!==null)ws.addImage(logoId,{tl:{col:4.75,row:r-1+0.35},ext:{width:186,height:80}});
+      const hr=ws.getRow(r+5);['Fecha','Descripción','Ponderación','Revisión Taller','Revisión Operación','Revisión CCAM','Observaciones'].forEach((t,i)=>{const c=hr.getCell(i+1);c.value=t;c.font=F(1);c.alignment=C;c.border=MB});hr.height=30;
+      r+=6;
+      for(const it of pg){const row=ws.getRow(r);
+        if(it.k==='g'){row.getCell(2).value=it.cont?`${it.g.n} (continuación)`:it.g.n;if(!it.cont)first[it.g.n]=r;
+          for(let c=1;c<=7;c++){const x=row.getCell(c);x.font=F(1);x.alignment=C;x.border=B;x.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFD9E1F2'}}}row.height=15}
+        else if(it.k==='t'){const t=it.t,rec=REG[t[0]],s2=stOf(t[0]);(rowsOf[it.g.n]=rowsOf[it.g.n]||[]).push(r);
+          row.getCell(1).value=s2?fmtD(rec.fechaFin||rec.fecha):'';row.getCell(2).value=t[1];row.getCell(3).value=1/N;row.getCell(3).numFmt='0.00%';
+          REVS.forEach(([kk],i)=>{const v=s2?revV(rec[kk]):'';row.getCell(4+i).value=v==='si'?'✓':v==='no'?'✗':'☐'});
+          row.getCell(7).value=s2?[LBL[s2],rec.mecanico].filter(Boolean).join(' · '):'';
+          for(let c=1;c<=7;c++){const x=row.getCell(c);x.font={name:'Calibri',size:[4,5,6].includes(c)?12:10};x.alignment=C;x.border=B}
+          row.height=15*it.w}
+        else{row.getCell(2).value='TOTAL';row.getCell(3).value={formula:Object.values(first).map(a=>'C'+a).join('+')};row.getCell(3).numFmt='0.00%';
+          for(let c=1;c<=7;c++){const x=row.getCell(c);x.font=F(1);x.alignment=C;x.border=B}row.height=15}
+        r++}
+      if(pi<pages.length-1)ws.getRow(r-1).addPageBreak()});
+    for(const [n,a] of Object.entries(first)){const c=ws.getCell(a,3),rs=rowsOf[n]||[];c.value=rs.length?{formula:'SUM('+rs.map(x=>'C'+x).join(',')+')'}:0;c.numFmt='0.00%'}
+    ws.pageSetup.printArea=`A1:G${r-1}`;ws.headerFooter.oddFooter=`&L${e.modelo} ${e.equipo}&CPágina &P de &N`;
   }
-  const buf=await wb.xlsx.writeBuffer();const name=eqs.length===1?`CHECK_LIST_${DATA[eqs[0]].modelo}_${eqs[0]}_${today()}.xlsx`:`CHECK_LIST_REPARACION_${today()}.xlsx`;
+  const buf=await wb.xlsx.writeBuffer();const name=eqs.length===1?`CHECK_LIST_${DATA[eqs[0]].modelo}_${eqs[0]}.xlsx`:`CHECK_LIST_REPARACION_GRUAS_TEREX.xlsx`;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),800);toast('Excel listo ✔')}
 
 // ================= Instalar =================
