@@ -173,6 +173,7 @@ main{max-width:780px;margin:auto;padding-bottom:120px}
 .inp:focus{outline:2px solid var(--or);border-color:transparent}
 textarea.inp{min-height:84px;resize:vertical}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg.seg2{grid-template-columns:1fr 1fr}
 .seg button{border:2px solid var(--ln);background:#fff;border-radius:12px;padding:12px 4px;font-size:13px;font-weight:900;color:var(--nv);display:flex;flex-direction:column;align-items:center;gap:6px}
 .seg button svg{width:24px;height:24px}
 .seg button.on.OK{border-color:var(--ok);background:#E3F1E9;color:var(--ok)}
@@ -516,16 +517,18 @@ function vTask(v){const {e,g,t}=findTask(v.id);
      <div class="f"><div class="lbl">Fecha fin</div><input type="date" class="inp" id="fFechaFin" value="${F.fechaFin}"></div></div>
      ${photoField('foto',sel==='COR'?'Foto del hallazgo (antes)':'Foto de la tarea',true)}
      <div class="f"><div class="lbl">${sel==='COR'?'Corrección a realizar':sel==='NA'?'Motivo por el que no aplica <span class="req">*</span>':'Observaciones'}</div><textarea class="inp" id="fObs" placeholder="${sel==='COR'?'Describa lo que se debe corregir':''}">${esc(F.obs)}</textarea></div></div>`;
-    if(sel==='COR')h+=`<div class="fs"><h4>${CH}Corrección realizada</h4>
-     <div class="f"><div class="lbl">Fecha de corrección</div><input type="date" class="inp" id="fFechaCorr" value="${F.fechaCorr}"></div>
-     ${photoField('fotoDespues','Foto ya corregido',true,'Sin esta foto la tarea queda "Por corregir" y no suma al avance.')}</div>`;
+    if(sel==='COR')h+=`<div class="fs"><h4>${CH}Corrección realizada <small style="font-weight:400;color:var(--mut);letter-spacing:0;text-transform:none">(opcional)</small></h4>
+     <div class="f"><div class="lbl">¿Ya se corrigió?</div><div class="seg seg2"><button class="OK ${F.estado==='CORR'?'on':''}" data-cor="1">${IC.ok}Sí, corregido</button><button class="COR ${F.estado!=='CORR'?'on':''}" data-cor="0">${IC.warn}Aún no</button></div></div>
+     ${F.estado==='CORR'?`<div class="f"><div class="lbl">Fecha de corrección</div><input type="date" class="inp" id="fFechaCorr" value="${F.fechaCorr}"></div>
+     ${photoField('fotoDespues','Foto ya corregido (opcional)',false)}`:''}</div>`;
     h+=`<div class="fs"><h4>${CH}Técnico responsable</h4><div class="f"><div class="lbl">Técnico <span class="req">*</span></div>${tecField(F.mecanico)}</div></div>
     <div class="fs"><h4>${CH}Revisión</h4>${REVS.map(([k,l])=>{const e=revV(F[k]);return `<div class="rev2"><div class="tx"><b>${l}</b><small>${F[k]?esc(String(F[k]).replace(/^✗\s*/,'')):'Sin revisar'}</small></div><button type="button" class="op si ${e==='si'?'on':''}" data-rev="${k}" data-val="si"><span class="bx"></span>✓</button><button type="button" class="op no ${e==='no'?'on':''}" data-rev="${k}" data-val="no"><span class="bx"></span>✗</button></div>`}).join('')}
      <div class="help">Al marcar se guarda el nombre del usuario de este teléfono (${esc(mec()||'sin configurar')}) y la fecha.</div></div>`}
   h+=`<div class="err" id="err"></div>${F.existe?'<button class="del" id="fDel">Borrar registro de esta tarea</button>':''}`;
   $('#main').innerHTML=h;
-  $$('[data-st]').forEach(b=>b.onclick=()=>{keep();const k=b.dataset.st;F.estado=k==='COR'&&F.fotoDespues?'CORR':k;vTask(v)});
+  $$('[data-st]').forEach(b=>b.onclick=()=>{keep();const k=b.dataset.st;F.estado=k==='COR'&&(F.fotoDespues||F.estado==='CORR')?'CORR':k;vTask(v)});
   bindPhotos(()=>vTask(v));
+  $$('[data-cor]').forEach(b=>b.onclick=()=>{keep();F.estado=b.dataset.cor==='1'?'CORR':'COR';vTask(v)});
   $$('[data-rev]').forEach(c=>c.onclick=()=>{keep();const k=c.dataset.rev,val=c.dataset.val;const who=(mec()||'').trim();
     if(revV(F[k])===val){F[k]='';return vTask(v)}
     if(!who){openDrawer();return toast('Escriba su nombre en “Usuario de este teléfono”')}
@@ -544,7 +547,7 @@ let CAMKEY=null,AFTER=null;
 function bindPhotos(after){AFTER=after;
   $$('[data-cam]').forEach(b=>b.onclick=()=>{keep();CAMKEY=b.dataset.cam;$('#camera').value='';$('#camera').click()});
   $$('[data-gal]').forEach(b=>b.onclick=()=>{keep();CAMKEY=b.dataset.gal;$('#gallery').value='';$('#gallery').click()});
-  $$('[data-clear]').forEach(b=>b.onclick=()=>{keep();FORM[b.dataset.clear]='';if(b.dataset.clear==='fotoDespues'&&FORM.estado==='CORR')FORM.estado='COR';after()});
+  $$('[data-clear]').forEach(b=>b.onclick=()=>{keep();FORM[b.dataset.clear]='';after()});
   $$('[data-draw]').forEach(b=>b.onclick=()=>{keep();const k=b.dataset.draw,v=FORM[k];
     if(!v)return toast('Primero tome la foto');if(!String(v).startsWith('data:'))return toast('Para marcar, tome la foto de nuevo');openDraw(v,out=>{FORM[k]=out;after()})});
 }
