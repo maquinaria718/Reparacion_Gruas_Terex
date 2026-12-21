@@ -405,8 +405,8 @@ const foot=()=>`<div class="foot"><svg viewBox="0 0 400 60" preserveAspectRatio=
 
 // ================= Navegación =================
 let NAV=[{v:'home'}];const cur=()=>NAV[NAV.length-1];
-function go(v){NAV.push(v);history.pushState({n:NAV.length},'');render();scrollTo(0,0)}
-function popView(){if(NAV.length>1){NAV.pop();FORM=null;render();scrollTo(0,0)}}
+function go(v){NAV.push(v);history.pushState({n:NAV.length},'');render();scrollTo(0,0);guardarEstado()}
+function popView(){if(NAV.length>1){NAV.pop();FORM=null;render();scrollTo(0,0);guardarEstado()}}
 function back(){if(NAV.length>1)history.back();}
 function closeOverlays(){const ib=document.querySelector('.imgbig');if(ib){ib.remove();return true}return closeOverlays0()}
 function closeOverlays0(){let c=false;for(const id of ['drawer','instSheet','draw']){const el=$('#'+id);if(el&&el.classList.contains('on')){el.classList.remove('on');c=true}}return c}
@@ -555,13 +555,13 @@ function photoField(key,label,req,help){const v=FORM[key];
   <div class="act"><button data-cam="${key}">${IC.cam} Cámara</button><button data-gal="${key}">${IC.img} Galería</button>${v?`<button data-draw="${key}">${IC.pen} Marcar</button>`:''}</div></div>${help?`<div class="help">${help}</div>`:''}</div>`}
 let CAMKEY=null,AFTER=null;
 function bindPhotos(after){AFTER=after;
-  $$('[data-cam]').forEach(b=>b.onclick=()=>{keep();CAMKEY=b.dataset.cam;$('#camera').value='';$('#camera').click()});
-  $$('[data-gal]').forEach(b=>b.onclick=()=>{keep();CAMKEY=b.dataset.gal;$('#gallery').value='';$('#gallery').click()});
+  $$('[data-cam]').forEach(b=>b.onclick=()=>{keep();CAMKEY=b.dataset.cam;guardarEstado();try{localStorage.setItem('camKey',CAMKEY)}catch(e){}$('#camera').value='';$('#camera').click()});
+  $$('[data-gal]').forEach(b=>b.onclick=()=>{keep();CAMKEY=b.dataset.gal;guardarEstado();try{localStorage.setItem('camKey',CAMKEY)}catch(e){}$('#gallery').value='';$('#gallery').click()});
   $$('[data-clear]').forEach(b=>b.onclick=()=>{keep();FORM[b.dataset.clear]='';after()});
   $$('[data-draw]').forEach(b=>b.onclick=()=>{keep();const k=b.dataset.draw,v=FORM[k];
     if(!v)return toast('Primero tome la foto');if(!String(v).startsWith('data:'))return toast('Para marcar, tome la foto de nuevo');openDraw(v,out=>{FORM[k]=out;after()})});
 }
-const onPic=async ev=>{const f=ev.target.files[0];if(!f||!CAMKEY)return;
+const onPic=async ev=>{const f=ev.target.files[0];if(!CAMKEY){try{CAMKEY=localStorage.getItem('camKey')}catch(e){}}if(!f||!CAMKEY||!FORM)return;
   try{FORM[CAMKEY]=await compress(f);if(CAMKEY==='fotoDespues'&&FORM.estado==='COR')FORM.estado='CORR';AFTER&&AFTER()}catch(e){toast('No se pudo leer la foto')}};
 $('#camera').onchange=onPic;$('#gallery').onchange=onPic;
 function keep(){const g=id=>$(id)&&$(id).value;if(!FORM)return;if($('#fFecha'))FORM.fecha=g('#fFecha');if($('#fFechaCorr'))FORM.fechaCorr=g('#fFechaCorr');if($('#fFechaFin'))FORM.fechaFin=g('#fFechaFin');if($('#fObs'))FORM.obs=g('#fObs').trim();if($('#fMec'))FORM.mecanico=g('#fMec').trim();
@@ -770,10 +770,11 @@ $('#instSheet').onclick=e=>{if(e.target.id==='instSheet')$('#instSheet').classLi
 
 // ================= Arranque =================
 // Actualización sin sacar al usuario: se aplica cuando la app pasa a segundo plano y se vuelve a la misma pantalla
-function guardarEstado(){try{sessionStorage.setItem('estadoApp',JSON.stringify({t:Date.now(),NAV,FORM,y:scrollY}));return true}catch(e){try{sessionStorage.setItem('estadoApp',JSON.stringify({t:Date.now(),NAV,FORM:null,y:scrollY}));return !FORM}catch(_){return false}}}
+function guardarEstado(){try{localStorage.setItem('estadoApp',JSON.stringify({t:Date.now(),NAV,FORM,y:scrollY}));return true}catch(e){try{localStorage.setItem('estadoApp',JSON.stringify({t:Date.now(),NAV,FORM:null,y:scrollY}));return !FORM}catch(_){return false}}}
 let NUEVA=false;
 function aplicarAct(){if(NUEVA&&document.visibilityState==='hidden'&&guardarEstado()){NUEVA=false;location.reload()}}
-document.addEventListener('visibilitychange',aplicarAct);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){keep();guardarEstado()}aplicarAct()});
+addEventListener('pagehide',()=>{try{keep()}catch(e){}guardarEstado()});
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',()=>{NUEVA=true;aplicarAct()});
   addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
@@ -781,7 +782,7 @@ if('serviceWorker' in navigator){
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 checkInst();updInst();if(ANDROID&&!CHROME&&!instalada()){try{if(!sessionStorage.getItem('aChrome')){sessionStorage.setItem('aChrome','1');location.href=CHROME_URL}}catch(e){}}setTimeout(autoInst,400);
 (async()=>{const t0=Date.now();
-  let Y=0;try{const st=JSON.parse(sessionStorage.getItem('estadoApp')||'null');sessionStorage.removeItem('estadoApp');
+  let Y=0;try{const st=JSON.parse(localStorage.getItem('estadoApp')||'null');
     if(st&&Date.now()-st.t<6*3600e3&&Array.isArray(st.NAV)&&st.NAV.length){NAV=st.NAV;FORM=st.FORM||null;Y=st.y||0;for(let i=1;i<NAV.length;i++)history.pushState({n:i+1},'')}}catch(e){}
   try{await openDB();await loadAll();render();if(Y)setTimeout(()=>scrollTo(0,Y),60);status();await Promise.race([sync(),new Promise(r=>setTimeout(r,6000))])}
   catch(e){$('#main').innerHTML='<div class="empty">Este navegador no permite guardar datos. Abra la app en Chrome o Safari.</div>'}
