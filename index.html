@@ -293,6 +293,11 @@ textarea.inp{min-height:84px;resize:vertical}
 .toast.on{opacity:1}
 .empty{padding:40px 20px;text-align:center;color:var(--mut)}
 .cod{color:var(--or);font-weight:900;white-space:nowrap}
+.infimgs img{width:100%;border-radius:10px;border:1px solid var(--ln);margin-bottom:8px;display:block;background:#fff}
+.imgbig{position:fixed;inset:0;background:rgba(10,20,28,.96);z-index:999;display:flex;flex-direction:column}
+.imgbig .x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:28px;font-weight:900;z-index:2}
+.imgbig .sc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:center;padding:64px 8px 20px;touch-action:pan-x pan-y pinch-zoom}
+.imgbig img{width:100%;max-width:1100px;height:auto;background:#fff}
 </style>
 </head>
 <body>
@@ -365,9 +370,9 @@ function applyTareas(rows){if(!rows||!rows.length)return false;const {D,O}=build
   const sig=JSON.stringify(rows).length+':'+rows.length;const changed=sig!==window._sig;window._sig=sig;
   for(const k in DATA)delete DATA[k];Object.assign(DATA,D);ORDER=O;return changed}
 try{const c=JSON.parse(localStorage.getItem('tareas')||'null');if(c)applyTareas(c)}catch(e){}
-const LBL={'':'Pendiente',OK:'Todo bien',COR:'Por corregir',CORR:'Corregido',NA:'No aplica'};
+const LBL={'':'Pendiente',OK:'Está bien',COR:'Por corregir',CORR:'Corregido',NA:'No aplica'};
 const REVS=[['revTaller','Supervisor de taller'],['revOper','Supervisor de operación'],['revCCAM','CCAM']];
-const GROUPS=[['all','Todas'],['','Pendientes'],['COR','Por corregir'],['CORR','Corregidas'],['OK','Todo bien'],['NA','No aplica']];
+const GROUPS=[['all','Todas'],['','Pendientes'],['COR','Por corregir'],['CORR','Corregidas'],['OK','Está bien'],['NA','No aplica']];
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}};
 const api=()=>ls('apiUrl')||API_URL;
 const mec=()=>ls('mecanico');
@@ -403,7 +408,8 @@ let NAV=[{v:'home'}];const cur=()=>NAV[NAV.length-1];
 function go(v){NAV.push(v);history.pushState({n:NAV.length},'');render();scrollTo(0,0)}
 function popView(){if(NAV.length>1){NAV.pop();FORM=null;render();scrollTo(0,0)}}
 function back(){if(NAV.length>1)history.back();}
-function closeOverlays(){let c=false;for(const id of ['drawer','instSheet','draw']){const el=$('#'+id);if(el&&el.classList.contains('on')){el.classList.remove('on');c=true}}return c}
+function closeOverlays(){const ib=document.querySelector('.imgbig');if(ib){ib.remove();return true}return closeOverlays0()}
+function closeOverlays0(){let c=false;for(const id of ['drawer','instSheet','draw']){const el=$('#'+id);if(el&&el.classList.contains('on')){el.classList.remove('on');c=true}}return c}
 addEventListener('popstate',()=>{if(closeOverlays()){history.pushState({n:NAV.length},'');return}
   if(NAV.length>1)popView();else{history.pushState({n:1},'');toast('Para salir, use el botón de inicio del teléfono')}});
 history.replaceState({n:1},'');history.pushState({n:1},'');
@@ -453,7 +459,7 @@ function vEquipo(v){const eq=v.eq,e=DATA[eq],inf=REG['INF-'+eq]||{},all=allT(e),
       <div class="st"><div><span class="num n sm">1</span>Enfoque<b>${s.n} tareas</b></div><div><span class="num sm">2</span>Ejecución<b>${s.d+s.c.COR} trabajadas</b></div>
       <div><span class="num n sm">3</span>Seguimiento<b>${s.c.COR} por corregir</b></div><div><span class="num f sm">4</span>Logro<b style="color:var(--or)">${s.d} listas</b></div></div></div>
      <div class="sh"><h3>${CH}Estado de tareas</h3></div>
-     <div class="estado">${[['','Pendientes'],['COR','Por corregir'],['CORR','Corregidas'],['OK','Todo bien'],['NA','No aplica'],['all','Todas']].map(([k,l])=>`<button class="est ${k||'P'} ${k}" data-f="${k}"><b>${s.c[k]}</b><span>${l}</span></button>`).join('')}</div>
+     <div class="estado">${[['','Pendientes'],['COR','Por corregir'],['CORR','Corregidas'],['OK','Está bien'],['NA','No aplica'],['all','Todas']].map(([k,l])=>`<button class="est ${k||'P'} ${k}" data-f="${k}"><b>${s.c[k]}</b><span>${l}</span></button>`).join('')}</div>
      <div class="falta"><button class="acc" data-acc="pend"><b>${CH}TAREAS POR REPARAR (${nPend})</b><span class="ar ${v.open.pend?'up':''}">▾</span></button>
       ${v.open.pend?(nPend?pend.map(x=>`<div class="pg"><button class="acc2" data-acc="p${x.gi}"><span>${esc(x.g.n)}</span><em>${x.t.length}</em><span class="ar ${v.open['p'+x.gi]?'up':''}">▾</span></button>
         ${v.open['p'+x.gi]?x.t.map(t=>{const st=stOf(t[0]);return `<div class="pt" data-id="${t[0]}"><span class="dot c-${st}"></span><span>${descT(t[1])}</span>${st?`<i>${LBL[st]}</i>`:''}</div>`}).join(''):''}</div>`).join(''):'<div style="padding:6px 0">Todas las tareas están completas ✔</div>'):''}</div>
@@ -509,25 +515,27 @@ function vTask(v){const {e,g,t}=findTask(v.id);
   header('Registrar tarea',`${e.equipo} · ${t[0]}`,true);
   const F=FORM,sel=F.estado==='CORR'?'COR':F.estado;
   let h=`<div class="info"><div class="k">${esc(g.n)}</div><h2>${descT(t[1])}</h2><div class="m"><span>${esc(t[2])}</span><span>${esc(t[3])}</span>${F.existe?`<span>${LBL[F.estado]}</span>`:''}</div></div>
+  ${t[3]!=='Ruta estándar'?`<div class="fs"><h4>${CH}Imagen del informe · ${esc(t[3])}</h4><div id="infImgs" class="infimgs"><div class="help">Cargando imagen…</div></div></div>`:''}
   <div class="fs"><h4>${CH}Resultado</h4>
-   <div class="seg">${[['OK','Todo bien',IC.ok],['COR','Corregir',IC.warn],['NA','No aplica',IC.na]].map(([k,l,i])=>`<button class="${k} ${sel===k?'on':''}" data-st="${k}">${i}${l}</button>`).join('')}</div></div>`;
-  if(sel){
+   <div class="seg">${[['OK','Está bien',IC.ok],['COR','Hay que corregir',IC.warn],['NA','No aplica',IC.na]].map(([k,l,i])=>`<button class="${k} ${sel===k?'on':''}" data-st="${k}">${i}${l}</button>`).join('')}</div></div>`;
+  {
     h+=`<div class="fs"><h4>${CH}${sel==='COR'?'Hallazgo':'Evidencia'}</h4>
-     <div class="row2"><div class="f"><div class="lbl">Fecha inicio <span class="req">*</span></div><input type="date" class="inp" id="fFecha" value="${F.fecha}"></div>
+     <div class="row2"><div class="f"><div class="lbl">Fecha inicio</div><input type="date" class="inp" id="fFecha" value="${F.fecha}"></div>
      <div class="f"><div class="lbl">Fecha fin</div><input type="date" class="inp" id="fFechaFin" value="${F.fechaFin}"></div></div>
-     ${photoField('foto',sel==='COR'?'Foto del hallazgo (antes)':'Foto de la tarea',true)}
-     <div class="f"><div class="lbl">${sel==='COR'?'Corrección a realizar':sel==='NA'?'Motivo por el que no aplica <span class="req">*</span>':'Observaciones'}</div><textarea class="inp" id="fObs" placeholder="${sel==='COR'?'Describa lo que se debe corregir':''}">${esc(F.obs)}</textarea></div></div>`;
-    if(sel==='COR')h+=`<div class="fs"><h4>${CH}Corrección realizada <small style="font-weight:400;color:var(--mut);letter-spacing:0;text-transform:none">(opcional)</small></h4>
-     <div class="f"><div class="lbl">¿Ya se corrigió?</div><div class="seg seg2"><button class="OK ${F.estado==='CORR'?'on':''}" data-cor="1">${IC.ok}Sí, corregido</button><button class="COR ${F.estado!=='CORR'?'on':''}" data-cor="0">${IC.warn}Aún no</button></div></div>
+     ${photoField('foto',sel==='COR'?'Foto del hallazgo (antes)':'Foto de la tarea',false)}
+     <div class="f"><div class="lbl">${sel==='COR'?'Corrección a realizar':sel==='NA'?'Motivo por el que no aplica':'Observaciones'}</div><textarea class="inp" id="fObs" placeholder="${sel==='COR'?'Describa lo que se debe corregir':''}">${esc(F.obs)}</textarea></div></div>`;
+    if(sel==='COR'||!sel)h+=`<div class="fs"><h4>${CH}Corrección realizada <small style="font-weight:400;color:var(--mut);letter-spacing:0;text-transform:none">${sel?'(opcional)':'(solo si hay que corregir)'}</small></h4>
+     <div class="f"><div class="lbl">¿Ya se corrigió?</div><div class="seg seg2"><button class="OK ${F.estado==='CORR'?'on':''}" data-cor="1">${IC.ok}Sí, corregido</button><button class="COR ${F.estado==='COR'?'on':''}" data-cor="0">${IC.warn}Aún no</button></div></div>
      ${F.estado==='CORR'?`<div class="f"><div class="lbl">Fecha de corrección</div><input type="date" class="inp" id="fFechaCorr" value="${F.fechaCorr}"></div>
      ${photoField('fotoDespues','Foto ya corregido (opcional)',false)}`:''}</div>`;
-    h+=`<div class="fs"><h4>${CH}Técnico responsable</h4><div class="f"><div class="lbl">Técnico <span class="req">*</span></div>${tecField(F.mecanico)}</div></div>
+    h+=`<div class="fs"><h4>${CH}Técnico responsable</h4><div class="f"><div class="lbl">Técnico</div>${tecField(F.mecanico)}</div></div>
     <div class="fs"><h4>${CH}Revisión</h4>${REVS.map(([k,l])=>{const e=revV(F[k]);return `<div class="rev2"><div class="tx"><b>${l}</b><small>${F[k]?esc(String(F[k]).replace(/^✗\s*/,'')):'Sin revisar'}</small></div><button type="button" class="op si ${e==='si'?'on':''}" data-rev="${k}" data-val="si"><span class="bx"></span>✓</button><button type="button" class="op no ${e==='no'?'on':''}" data-rev="${k}" data-val="no"><span class="bx"></span>✗</button></div>`}).join('')}
      <div class="help">Al marcar se guarda el nombre del usuario de este teléfono (${esc(mec()||'sin configurar')}) y la fecha.</div></div>`}
   h+=`<div class="err" id="err"></div>${F.existe?'<button class="del" id="fDel">Borrar registro de esta tarea</button>':''}`;
   $('#main').innerHTML=h;
   $$('[data-st]').forEach(b=>b.onclick=()=>{keep();const k=b.dataset.st;F.estado=k==='COR'&&(F.fotoDespues||F.estado==='CORR')?'CORR':k;vTask(v)});
   bindPhotos(()=>vTask(v));
+  if($('#infImgs'))mapaInf().then(m=>{const a=(m||{})[t[0]]||[];$('#infImgs').innerHTML=a.length?a.map(f=>`<img src="informes/${f}" loading="lazy" data-big="informes/${f}">`).join('')+'<div class="help">Toque la imagen para verla completa.</div>':'<div class="help">Este hallazgo no trae imagen en el informe.</div>';$$('[data-big]').forEach(i=>i.onclick=()=>verImg(i.dataset.big))});
   $$('[data-cor]').forEach(b=>b.onclick=()=>{keep();F.estado=b.dataset.cor==='1'?'CORR':'COR';vTask(v)});
   $$('[data-rev]').forEach(c=>c.onclick=()=>{keep();const k=c.dataset.rev,val=c.dataset.val;const who=(mec()||'').trim();
     if(revV(F[k])===val){F[k]='';return vTask(v)}
@@ -536,6 +544,8 @@ function vTask(v){const {e,g,t}=findTask(v.id);
   if($('#fDel'))$('#fDel').onclick=async()=>{if(!confirm('¿Borrar el registro de esta tarea?'))return;await put({id:v.id,borrar:true,estado:'',pend:true,ts:Date.now()});toast('Registro borrado');back();sync()};
   showBar(back,saveTask);
 }
+let MAPA=null;async function mapaInf(){if(MAPA)return MAPA;try{MAPA=await (await fetch('informes/mapa.json',{cache:'no-cache'})).json();try{localStorage.setItem('mapaInf',JSON.stringify(MAPA))}catch(e){}}catch(e){try{MAPA=JSON.parse(localStorage.getItem('mapaInf'))}catch(_){}}return MAPA}
+function verImg(u){const d=document.createElement('div');d.className='imgbig';d.innerHTML=`<button class="x">×</button><div class="sc"><img src="${u}"></div>`;document.body.appendChild(d);d.querySelector('.x').onclick=()=>d.remove()}
 function tecField(v){if(!TECS.length)return `<input class="inp" id="fMec" value="${esc(v)}" placeholder="Nombre del técnico">`;
   const ops=[...TECS];if(v&&!ops.includes(v))ops.push(v);
   return `<div class="selw"><select class="inp" id="fMec"><option value="">Seleccione el técnico…</option>${ops.map(t=>`<option ${t===v?'selected':''}>${esc(t)}</option>`).join('')}</select></div>`}
@@ -557,12 +567,8 @@ $('#camera').onchange=onPic;$('#gallery').onchange=onPic;
 function keep(){const g=id=>$(id)&&$(id).value;if(!FORM)return;if($('#fFecha'))FORM.fecha=g('#fFecha');if($('#fFechaCorr'))FORM.fechaCorr=g('#fFechaCorr');if($('#fFechaFin'))FORM.fechaFin=g('#fFechaFin');if($('#fObs'))FORM.obs=g('#fObs').trim();if($('#fMec'))FORM.mecanico=g('#fMec').trim();
   ['#iHor','#iFin','#iFecha','#iEst'].forEach(s=>{if($(s))FORM[$(s).dataset.k]=$(s).value.trim()})}
 async function saveTask(){keep();const F=FORM,err=m=>{$('#err').textContent=m;$('#err').scrollIntoView({block:'center',behavior:'smooth'})};
-  if(!F.estado)return err('Seleccione el resultado: Todo bien, Corregir o No aplica.');
-  if(!F.fecha)return err('Indique la fecha de inicio.');
-  if(F.fechaFin&&F.fechaFin<F.fecha)return err('La fecha fin no puede ser antes de la fecha inicio.');
-  if(!F.foto)return err('La foto es obligatoria. Toque “Tomar foto”.');
-  if(F.estado==='NA'&&!F.obs)return err('Escriba el motivo por el que no aplica.');
-  if(!F.mecanico)return err('Seleccione el técnico responsable.');
+  if(!F.estado)return err('Indique si la tarea está bien, hay que corregir o no aplica.');
+  if(F.fecha&&F.fechaFin&&F.fechaFin<F.fecha)return err('La fecha fin no puede ser antes de la fecha inicio.');
   const cor=F.estado==='COR'||F.estado==='CORR';
   const rec={id:F.id,estado:F.estado,fecha:F.fecha,fechaFin:F.fechaFin,revTaller:F.revTaller,revOper:F.revOper,revCCAM:F.revCCAM,mecanico:F.mecanico,obs:F.obs,foto:F.foto,fotoDespues:cor?F.fotoDespues:'',fechaCorr:cor?F.fechaCorr:'',pend:true,ts:Date.now()};
   try{await put(rec)}catch(e){return err('No se pudo guardar: memoria del teléfono llena.')}
