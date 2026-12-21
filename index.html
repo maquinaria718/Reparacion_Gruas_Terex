@@ -298,6 +298,9 @@ textarea.inp{min-height:84px;resize:vertical}
 .imgbig .x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:28px;font-weight:900;z-index:2}
 .imgbig .sc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:center;padding:64px 8px 20px;touch-action:pan-x pan-y pinch-zoom}
 .imgbig img{width:100%;max-width:1100px;height:auto;background:#fff}
+html,body{overscroll-behavior-y:contain}
+#ptr{position:fixed;left:50%;top:70px;transform:translate(-50%,-60px);z-index:60;background:#fff;color:var(--nv);border-radius:20px;padding:8px 16px;font-weight:900;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;transition:opacity .15s;pointer-events:none}
+#ptr.on{opacity:1}
 </style>
 </head>
 <body>
@@ -767,6 +770,16 @@ async function instalar(){
   $('#instTxt').innerHTML=h;$('#instSheet').classList.add('on')}
 $('#instOk').onclick=()=>$('#instSheet').classList.remove('on');
 $('#instSheet').onclick=e=>{if(e.target.id==='instSheet')$('#instSheet').classList.remove('on')};
+
+// ================= Deslizar hacia abajo: actualizar sin salir de la pantalla =================
+(()=>{const ind=document.createElement('div');ind.id='ptr';document.body.appendChild(ind);let y0=null,dy=0,busy=false;
+  const ok=()=>!document.querySelector('.imgbig')&&!$('#drawer').classList.contains('on')&&!$('#instSheet').classList.contains('on')&&!($('#draw')&&$('#draw').classList.contains('on'));
+  addEventListener('touchstart',e=>{y0=(scrollY<=0&&ok()&&!busy)?e.touches[0].clientY:null;dy=0},{passive:true});
+  addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy>10){ind.classList.add('on');ind.style.transform=`translate(-50%,${Math.min(dy,110)-60}px)`;ind.textContent=dy>80?'Suelte para actualizar':'Deslice para actualizar'}},{passive:true});
+  addEventListener('touchend',async()=>{if(y0===null)return;y0=null;if(dy>80&&!busy){busy=true;ind.textContent='Actualizando…';try{keep()}catch(e){}const y=scrollY;
+      try{await sync()}catch(e){}render();scrollTo(0,y);ind.textContent='Actualizado ✔';setTimeout(()=>{ind.classList.remove('on');ind.style.transform='';busy=false},700)}
+    else{ind.classList.remove('on');ind.style.transform=''}});
+})();
 
 // ================= Arranque =================
 // Actualización sin sacar al usuario: se aplica cuando la app pasa a segundo plano y se vuelve a la misma pantalla
