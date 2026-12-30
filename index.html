@@ -408,7 +408,7 @@ function etFrac(a,id){const e=(a.etapas||{})[id]||'';return ETAPAS.filter(x=>e.i
 function eqDeTarea(id){if(!AV)return null;for(const k in AV)if(AV[k].sistemas.some(s=>s.hallazgos.includes(id)))return k;return null}
 function hallazgoHTML(id){const eq=eqDeTarea(id);if(!eq)return '';const a=AV[eq],cerr=(a.reparados||[]).includes(id)||['OK','CORR','NA'].includes(stOf(id)),e=cerr?'DRA':((a.etapas||{})[id]||''),r=(a.repuestos||{})[id]||{};
   return `<div class="fs"><h4>${CH}Avance del hallazgo · ${pct(cerr?1:etFrac(a,id))}</h4><div class="etp">${ETAPAS.map(([k,n])=>`<span class="${e.includes(k)?'on':''}">${e.includes(k)?'✓':'○'} ${n}</span>`).join('')}</div>
-  <div class="rpt"><b>Repuesto:</b> ${esc(r.e||'Por definir')}${r.d?`<div>${esc(r.d)}</div>`:''}</div></div>`}
+  <div class="rpt"><b>Repuesto:</b> ${esc(r.e||'Por definir')}${r.e==='Armado sin repuesto'?' · se cambia cuando llegue (el avance ya cuenta)':''}${r.d?`<div>${esc(r.d)}</div>`:''}</div></div>`}
 function avanceEq(eq){const a=AV&&AV[eq];if(!a)return null;const rep=new Set(a.reparados||[]);
   const cerr=id=>rep.has(id)||['OK','CORR','NA'].includes(stOf(id))?1:etFrac(a,id);
   const sis=a.sistemas.map(s=>{const n=s.hallazgos.length,c=s.hallazgos.reduce((x,id)=>x+cerr(id),0),av=n?c/n:(s.revisado?1:0);return{...s,nh:n,c,av,ap:s.peso*av/100}});
