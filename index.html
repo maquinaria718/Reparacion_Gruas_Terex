@@ -314,6 +314,8 @@ html,body{overscroll-behavior-y:contain}
 .av .avk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.av .avk div{background:var(--nv);color:#AEB9C0;border-radius:10px;padding:8px 10px;font-size:12px}.av .avk b{display:block;color:#fff;font-size:20px;font-weight:900}.av .avk .ok b{color:#6ABF7B}.av .avk .mal b{color:#FF8A80}
 .avr{display:grid;grid-template-columns:1fr 90px 44px;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--ln);font-size:14px}.avr .n{font-weight:700}.avr small{display:block;font-weight:400;color:var(--mut);font-size:11.5px}.avr .bar{height:8px;background:#E7EAEC;border-radius:5px;overflow:hidden}.avr .bar i{display:block;height:100%;background:var(--or)}.avr span{text-align:right;font-weight:900;font-size:13px}
 .avw{margin-top:12px;border:1px solid var(--ln);border-radius:10px;overflow:hidden;font-size:13px}.avw>div{display:grid;grid-template-columns:1fr 1fr 1fr;padding:6px 10px;border-top:1px solid var(--ln);text-align:center}.avw .avw-h{background:var(--nv);color:#fff;font-weight:900;border:0}.avw .pr{background:#FFF4EC;font-weight:900}.avw .ok{color:#2E7D32;font-weight:900}.avw .mal{color:#C62828;font-weight:900}
+.etp{display:flex;gap:6px;flex-wrap:wrap}.etp span{flex:1;min-width:90px;text-align:center;padding:8px 6px;border-radius:9px;border:1.5px solid var(--ln);font-weight:700;font-size:13px;color:var(--mut)}.etp span.on{background:var(--nv);border-color:var(--nv);color:#fff}
+.rpt{margin-top:8px;font-size:14px}.rpt div{color:var(--mut);margin-top:2px;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -396,13 +398,20 @@ let TECS=[];try{TECS=JSON.parse(localStorage.getItem('tecnicos')||'[]')}catch(e)
 const src=v=>v&&!String(v).startsWith('data:')?`https://drive.google.com/thumbnail?id=${v}&sz=w1000`:v;
 const isDone=r=>r&&!r.borrar&&(r.estado==='OK'||r.estado==='CORR'||r.estado==='NA');
 let AV=null,AVload=false;
-async function loadAv(){if(AVload)return;AVload=true;try{AV=await (await fetch('avance.json',{cache:'no-cache'})).json();try{localStorage.setItem('avance',JSON.stringify(AV))}catch(e){}}catch(e){try{AV=JSON.parse(localStorage.getItem('avance'))}catch(_){}}if(AV)render()}
+async function loadAv(){if(AVload)return;AVload=true;const had=!!AV;try{AV=await (await fetch('avance.json',{cache:'no-cache'})).json();try{localStorage.setItem('avance',JSON.stringify(AV))}catch(e){}}catch(e){try{AV=JSON.parse(localStorage.getItem('avance'))}catch(_){}}if(AV&&!had)render()}
 try{AV=JSON.parse(localStorage.getItem('avance')||'null')}catch(e){}
+setTimeout(loadAv,300);
 const iso=d=>d.toISOString().slice(0,10),dParse=t=>new Date(t+'T12:00:00');
 function metaAt(a,d){const i=dParse(a.inicio),f=dParse(a.fin);return Math.max(0,Math.min(1,(d-i)/(f-i)))}
+const ETAPAS=[['D','Desmontado'],['R','Reparado'],['A','Armado']];
+function etFrac(a,id){const e=(a.etapas||{})[id]||'';return ETAPAS.filter(x=>e.includes(x[0])).length/3}
+function eqDeTarea(id){if(!AV)return null;for(const k in AV)if(AV[k].sistemas.some(s=>s.hallazgos.includes(id)))return k;return null}
+function hallazgoHTML(id){const eq=eqDeTarea(id);if(!eq)return '';const a=AV[eq],cerr=(a.reparados||[]).includes(id)||['OK','CORR','NA'].includes(stOf(id)),e=cerr?'DRA':((a.etapas||{})[id]||''),r=(a.repuestos||{})[id]||{};
+  return `<div class="fs"><h4>${CH}Avance del hallazgo · ${pct(cerr?1:etFrac(a,id))}</h4><div class="etp">${ETAPAS.map(([k,n])=>`<span class="${e.includes(k)?'on':''}">${e.includes(k)?'✓':'○'} ${n}</span>`).join('')}</div>
+  <div class="rpt"><b>Repuesto:</b> ${esc(r.e||'Por definir')}${r.d?`<div>${esc(r.d)}</div>`:''}</div></div>`}
 function avanceEq(eq){const a=AV&&AV[eq];if(!a)return null;const rep=new Set(a.reparados||[]);
-  const cerr=id=>rep.has(id)||['OK','CORR','NA'].includes(stOf(id));
-  const sis=a.sistemas.map(s=>{const n=s.hallazgos.length,c=s.hallazgos.filter(cerr).length,av=n?c/n:(s.revisado?1:0);return{...s,nh:n,c,av,ap:s.peso*av/100}});
+  const cerr=id=>rep.has(id)||['OK','CORR','NA'].includes(stOf(id))?1:etFrac(a,id);
+  const sis=a.sistemas.map(s=>{const n=s.hallazgos.length,c=s.hallazgos.reduce((x,id)=>x+cerr(id),0),av=n?c/n:(s.revisado?1:0);return{...s,nh:n,c,av,ap:s.peso*av/100}});
   const total=sis.reduce((x,s)=>x+s.ap,0)+(a.ccm?0.01:0);return{a,sis,total}}
 function viernes(a){const out=[];let d=dParse(a.inicio);d.setDate(d.getDate()+((5-d.getDay()+7)%7));const f=dParse(a.fin);while(d<=f){out.push(new Date(d));d.setDate(d.getDate()+7)}if(out.length&&out[out.length-1]<f){const x=new Date(out[out.length-1]);x.setDate(x.getDate()+7);out.push(x)}return out}
 function avanceHTML(eq){if(!AV){loadAv();return ''}const R=avanceEq(eq);if(!R)return '';const {a,sis,total}=R,hoy=new Date(),meta=metaAt(a,hoy);
@@ -411,7 +420,7 @@ function avanceHTML(eq){if(!AV){loadAv();return ''}const R=avanceEq(eq);if(!R)re
   const prox=vs.find(x=>x.d>=new Date(iso(hoy)+'T00:00:00'));
   return `<div class="sh"><h3>${CH}Avance de reparación</h3><span class="big-p">${pct(total)}</span></div>
   <div class="card av"><div class="avk"><div><b>${pct(total)}</b>Real</div><div><b>${pct(meta)}</b>Meta hoy</div><div class="${total>=meta?'ok':'mal'}"><b>${total>=meta?'+':''}${((total-meta)*100).toFixed(1)}%</b>Diferencia</div></div>
-   <div class="avs">${sis.map(s=>`<div class="avr"><div class="n">${esc(s.n)}<small>${s.nh?`${s.c}/${s.nh} hallazgos`:(s.revisado?'Revisado':'Solo revisión')} · peso ${s.peso.toFixed(1)}%</small></div><div class="bar"><i style="width:${(s.av*100).toFixed(0)}%"></i></div><span>${pct(s.av)}</span></div>`).join('')}
+   <div class="avs">${sis.map(s=>`<div class="avr"><div class="n">${esc(s.n)}<small>${s.nh?`${+s.c.toFixed(1)}/${s.nh} hallazgos`:(s.revisado?'Revisado':'Solo revisión')} · peso ${s.peso.toFixed(1)}%</small></div><div class="bar"><i style="width:${(s.av*100).toFixed(0)}%"></i></div><span>${pct(s.av)}</span></div>`).join('')}
    <div class="avr"><div class="n">Inspección CCM final<small>peso 1%</small></div><div class="bar"><i style="width:${a.ccm?100:0}%"></i></div><span>${a.ccm?'100%':'0%'}</span></div></div>
    <div class="avw"><div class="avw-h"><span>Viernes</span><span>Meta</span><span>Real</span></div>${vs.map(x=>`<div class="${x===prox?'pr':''}"><span>${fd(x.d)}</span><span>${pct(x.m)}</span><span class="${x.r==null?'':x.r>=x.m?'ok':'mal'}">${x.r!=null?pct(x.r):x===prox?pct(total)+' *':'—'}</span></div>`).join('')}</div>
    <div class="help">Plan: ${fd(dParse(a.inicio))} al ${fd(dParse(a.fin))}. 99% repartido entre sistemas según sus hallazgos y 1% Inspección CCM. * avance de hoy para el próximo viernes.</div></div>`}
@@ -552,6 +561,7 @@ function vTask(v){const {e,g,t}=findTask(v.id);
   header('Registrar tarea',`${e.equipo} · ${t[0]}`,true);
   const F=FORM,sel=F.estado==='CORR'?'COR':F.estado;
   let h=`<div class="info"><div class="k">${esc(g.n)}</div><h2>${descT(t[1])}</h2><div class="m"><span>${esc(t[2])}</span><span>${esc(t[3])}</span>${F.existe?`<span>${LBL[F.estado]}</span>`:''}</div></div>
+  ${t[3]!=='Ruta estándar'?hallazgoHTML(t[0]):''}
   ${t[3]!=='Ruta estándar'?`<div class="fs"><h4>${CH}Imagen del informe · ${esc(t[3])}</h4><div id="infImgs" class="infimgs"><div class="help">Cargando imagen…</div></div></div>`:''}
   <div class="fs"><h4>${CH}Resultado</h4>
    <div class="seg">${[['OK','Está bien',IC.ok],['COR','Hay que corregir',IC.warn],['NA','No aplica',IC.na]].map(([k,l,i])=>`<button class="${k} ${sel===k?'on':''}" data-st="${k}">${i}${l}</button>`).join('')}</div></div>`;

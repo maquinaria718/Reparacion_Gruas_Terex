@@ -213,7 +213,9 @@
   "reales": {
    "2026-12-18": 0,
    "2026-12-25": 0
-  }
+  },
+  "etapas": {},
+  "repuestos": {}
  },
  "10113119": {
   "inicio": "2027-03-01",
@@ -396,7 +398,9 @@
     "revisado": false
    }
   ],
-  "reales": {}
+  "reales": {},
+  "etapas": {},
+  "repuestos": {}
  },
  "10113298": {
   "inicio": "2027-03-01",
@@ -592,6 +596,8 @@
     "revisado": false
    }
   ],
-  "reales": {}
+  "reales": {},
+  "etapas": {},
+  "repuestos": {}
  }
 }
