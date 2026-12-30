@@ -404,6 +404,7 @@ let AV=null,AVload=false;
 async function loadAv(){if(AVload)return;AVload=true;const had=!!AV;try{AV=await (await fetch('avance.json',{cache:'no-cache'})).json();try{localStorage.setItem('avance',JSON.stringify(AV))}catch(e){}}catch(e){try{AV=JSON.parse(localStorage.getItem('avance'))}catch(_){}}if(AV&&!had)render()}
 try{AV=JSON.parse(localStorage.getItem('avance')||'null')}catch(e){}
 setTimeout(loadAv,300);
+const fdc=t=>dParse(t).toLocaleDateString('es-GT',{day:'2-digit',month:'short'});
 const iso=d=>d.toISOString().slice(0,10),dParse=t=>new Date(t+'T12:00:00');
 function metaAt(a,d){const i=dParse(a.inicio),f=dParse(a.fin);return Math.max(0,Math.min(1,(d-i)/(f-i)))}
 let SEG={add:[],quit:[]};try{SEG=JSON.parse(localStorage.getItem('miSeg'))||SEG}catch(e){}
@@ -473,17 +474,20 @@ function render(){$('#bbar').classList.add('hide');let v=cur();
 
 // ================= Inicio: flota =================
 function vHome(){header('Reparación tareas grúas','Temporada 2026-2027',false);
-  const all=ORDER.flatMap(k=>allT(DATA[k])),s=stats(all);
+  const all=ORDER.flatMap(k=>allT(DATA[k])).filter(x=>enSeg(x.t)),s=stats(all);
+  const ORD=[...ORDER].sort((a,b)=>AV&&AV[a]&&AV[b]?AV[a].inicio.localeCompare(AV[b].inicio):0);
+  const AVS=ORD.map(k=>avanceEq(k)).filter(Boolean),hoy=new Date();
+  if(AVS.length){s.p=AVS.reduce((x,r)=>x+r.total,0)/AVS.length;s.meta=AVS.reduce((x,r)=>x+metaAt(r.a,hoy),0)/AVS.length}
   let h=`<section class="hero" style="background-image:url(img/cima.jpg)"><div class="k">Maquinaria industrial</div>
    <h2>${CH}REPARACIÓN <span class="o">MAQUINARIA</span></h2><p>Seguimiento diario de la reparación, tarea por tarea.</p></section>
-   <div class="kpis"><div class="kpi"><b class="o">${pct(s.p)}</b><span>Avance general</span></div><div class="kpi"><b>${s.d}</b><span>Terminadas</span></div>
-   <div class="kpi"><b>${s.c.COR}</b><span>Por corregir</span></div><div class="kpi"><b>${s.c['']}</b><span>Pendientes</span></div></div>
+   <div class="kpis"><div class="kpi"><b class="o">${pct(s.p)}</b><span>Avance general</span></div><div class="kpi"><b>${s.meta!=null?pct(s.meta):'—'}</b><span>Meta hoy</span></div>
+   <div class="kpi"><b>${s.c.COR}</b><span>Por corregir</span></div><div class="kpi"><b>${s.c['']}</b><span>Pendientes (seguimiento)</span></div></div>
    ${!puedeInst()?'':`<div class="inst"><img src="icono-rmi5-192.png" alt=""><div><b>${ANDROID&&!CHROME?'Ábrala en Chrome para instalar':'Instale la app en su teléfono'}</b><span>Una sola vez. Se actualiza sola.</span></div><button id="btnInst">${ANDROID&&!CHROME?'Chrome':'Instalar'}</button></div>`}
    <div class="sh"><h3>${CH}Equipos</h3></div>`;
-  ORDER.forEach((k,i)=>{const e=DATA[k],st=stats(allT(e)),inf=REG['INF-'+k]||{};
+  ORD.forEach((k,i)=>{const e=DATA[k],st=stats(allT(e).filter(x=>enSeg(x.t))),inf=REG['INF-'+k]||{},AR=avanceEq(k);if(AR){st.p=AR.total;st.m=metaAt(AR.a,new Date());st.f=`${fdc(AR.a.inicio)} al ${fdc(AR.a.fin)}`}
     h+=`<div class="card eq" data-eq="${k}">${inf.imagen?`<div class="thumb" style="background-image:url('${src(inf.imagen)}')"></div>`:`<div class="num ${i%2?'n':''}">${i+1}</div>`}
-    <div class="tx"><div class="t1">${e.equipo}</div><div class="t2">${esc(nombreEq(e))}</div><div class="bar"><i style="width:${pct(st.p)}"></i></div></div>
-    <div class="pc"><b>${pct(st.p)}</b><small>${estatusOf(inf)}</small></div></div>`});
+    <div class="tx"><div class="t1">${e.equipo}</div><div class="t2">${esc(nombreEq(e))}${st.f?` · ${st.f}`:''}</div><div class="bar"><i style="width:${pct(st.p)}"></i></div></div>
+    <div class="pc"><b>${pct(st.p)}</b><small>${st.m!=null?`Meta ${pct(st.m)} · `:''}${estatusOf(inf)}</small></div></div>`});
   $('#main').innerHTML=h+foot();
   $$('.eq').forEach(d=>d.onclick=()=>go({v:'inf',eq:d.dataset.eq}));
   if($('#btnInst'))$('#btnInst').onclick=()=>{if(ANDROID&&!CHROME&&!instalada())location.href=CHROME_URL;else instalar()};
@@ -491,7 +495,7 @@ function vHome(){header('Reparación tareas grúas','Temporada 2026-2027',false)
 
 // ================= Equipo: 3 pestañas =================
 const TABS=[['info','Información del equipo'],['tar','Tareas reparación'],['ind','Indicadores']];
-function vEquipo(v){const eq=v.eq,e=DATA[eq],inf=REG['INF-'+eq]||{},all=allT(e),s=stats(all);v.tab=v.tab||'tar';v.f=v.f??'all';
+function vEquipo(v){const eq=v.eq;let e=DATA[eq];const inf=REG['INF-'+eq]||{},all=allT(e);let s=stats(all);v.tab=v.tab||'tar';v.f=v.f??'all';
   header(`${e.equipo}`,nombreEq(e),true);
   let h=`<div class="tabs">${TABS.map(([k,l])=>`<button data-tab="${k}" class="${v.tab===k?'on':''}">${l}</button>`).join('')}</div>`;
   v.open=v.open||{};
@@ -505,6 +509,8 @@ function vEquipo(v){const eq=v.eq,e=DATA[eq],inf=REG['INF-'+eq]||{},all=allT(e),
      <div class="card">${tecStats(all)}</div>
      <div class="card"><div class="step" id="bit"><span class="num nf">✓</span><div class="tx"><div class="t1">Bitácora diaria</div><div class="t2">Lo trabajado día a día, con fotos</div></div>${IC.arrow}</div></div>`;
   }else if(v.tab==='ind'){
+    const segAll=all.filter(x=>enSeg(x.t)),AVR=avanceEq(eq);s=stats(segAll);if(AVR)s.p=AVR.total;
+    e={...e,grupos:e.grupos.map(g=>({...g,t:g.t.filter(enSeg)})).filter(g=>g.t.length)};
     const top=Math.max(4,Math.min(96,100-s.p*100));
     const pend=e.grupos.map((g,gi)=>({g,gi,t:g.t.filter(t=>!isDone(REG[t[0]]))})).filter(x=>x.t.length);
     const nPend=pend.reduce((a,x)=>a+x.t.length,0);
