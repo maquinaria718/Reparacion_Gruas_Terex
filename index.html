@@ -893,7 +893,7 @@ const _oldCsv=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const rows=[['EQUIPO','MODELO','ID_TAREA','SISTEMA','DESCRIPCION_TAREA','COMPONENTE','ORIGEN_TAREA','ESTADO','FECHA_INICIO','FECHA_FIN','FECHA_CORRECCION','MECANICO','OBSERVACIONES','FOTO','FOTO_CORREGIDO','REV_SUP_TALLER','REV_SUP_OPERACION','REV_CCAM']];
   for(const k of ORDER){const e=DATA[k];e.grupos.forEach(g=>g.t.forEach(t=>{const st=stOf(t[0]),r=st?REG[t[0]]:{};
     rows.push([e.equipo,e.modelo,t[0],g.n,t[1],t[2],t[3],LBL[st],fmtD(r.fecha),fmtD(r.fechaFin),fmtD(r.fechaCorr),r.mecanico||'',r.obs||'',r.foto?'SI':'NO',r.fotoDespues?'SI':'NO',r.revTaller||'',r.revOper||'',r.revCCAM||''])}))}
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}));a.download=`avance_gruas_${today()}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}));a.download=`avance_gruas_${today()}.csv`;window.__ultimoNombre=a.download;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)};
 
 // ================= Sincronización con Google Sheets / Drive =================
 let SYNCING=false,ERR='';
@@ -984,7 +984,7 @@ async function exportXLSX(eqs){toast('Preparando Excel…');
     ws.pageSetup.printArea=`A1:G${r-1}`;ws.headerFooter.oddFooter=`&L${e.modelo} ${e.equipo}&CPágina &P de &N`;
   }
   const buf=await wb.xlsx.writeBuffer();const name=eqs.length===1?`CHECK_LIST_${DATA[eqs[0]].modelo}_${eqs[0]}.xlsx`:`CHECK_LIST_REPARACION_GRUAS_TEREX.xlsx`;
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),800);toast('Excel listo ✔')}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=name;window.__ultimoNombre=name;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),800);toast('Excel listo ✔')}
 
 // ================= Instalar =================
 let DEFER=null;
@@ -997,7 +997,8 @@ const CHROME=true; // instalar desde cualquier navegador
 const CHROME_URL='intent://maquinaria718.github.io/Reparacion_Gruas_Terex/#Intent;scheme=https;package=com.android.chrome;end';
 async function checkInst(){try{if(navigator.getInstalledRelatedApps){const r=await navigator.getInstalledRelatedApps();YA_INST=r.length>0}}catch(e){}
   try{localStorage.removeItem('instalada')}catch(e){}updInst();if(cur().v==='home')render()}
-function puedeInst(){if(instalada()||YA_INST)return false;if(ANDROID)return true;return /iPhone|iPad|iPod/i.test(UA)}
+const EN_APK=/GruasTerexApp/.test(navigator.userAgent);
+function puedeInst(){if(EN_APK||instalada()||YA_INST)return false;if(ANDROID)return true;return /iPhone|iPad|iPod/i.test(UA)}
 function updInst(){const hide=!puedeInst();$$('.inst-only').forEach(x=>x.classList.toggle('hide',hide))}
 let autoShown=false;
 function autoInst(){if(!puedeInst()||FORM)return;
