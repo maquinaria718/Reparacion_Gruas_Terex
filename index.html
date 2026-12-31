@@ -332,6 +332,9 @@ html,body{overscroll-behavior-y:contain}
 .avr .rvb{grid-column:2;padding:7px 4px;border-radius:9px;border:1.5px solid var(--nv);background:#fff;color:var(--nv);font:900 12px Lato,sans-serif}.avr .rvb.on{background:#2E7D32;border-color:#2E7D32;color:#fff}
 .avr{grid-template-columns:1fr 120px 44px}
 .sinh{margin-bottom:12px}.acc3{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:2px 0;font:inherit;color:var(--nv);text-align:left}.acc3 b{flex:1;font-size:15px}.acc3 em{font-style:normal;font-size:12.5px;color:var(--or);font-weight:900}
+.nuh{display:flex;align-items:center;gap:10px}.nuh b{flex:1;font-size:15px;color:var(--nv)}.rvb.on2{padding:8px 12px;border-radius:9px;border:0;background:var(--or);color:#fff;font:900 12.5px Lato,sans-serif}
+.rp4{grid-template-columns:repeat(2,1fr)}@media(min-width:900px){.rp4{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:600px){.avk b{font-size:17px!important}.avr{grid-template-columns:1fr 104px 40px;font-size:13.5px}.rpk{grid-template-columns:repeat(3,1fr)}.rp4{grid-template-columns:repeat(2,1fr)}.ana b{font-size:14px}.etp button{min-width:0;font-size:12.5px;padding:10px 4px}}
 </style>
 </head>
 <body>
@@ -433,10 +436,13 @@ function enSeg(t){if(SEG.quit.includes(t[0]))return false;if(SEG.add.includes(t[
 function togSeg(t){const id=t[0],on=enSeg(t);SEG.add=SEG.add.filter(x=>x!==id);SEG.quit=SEG.quit.filter(x=>x!==id);
   if(on&&!esRuta(t))SEG.quit.push(id);if(!on&&esRuta(t))SEG.add.push(id);try{localStorage.setItem('miSeg',JSON.stringify(SEG))}catch(e){}}
 const ETAPAS=[['D','Desmontado'],['R','Reparado'],['A','Armado']];
+const fracE=e=>ETAPAS.filter(x=>String(e||'').includes(x[0])).length/3;
+const TREP=['Por definir','Repuesto nuevo','Mantenimiento (mismo repuesto)','Taller externo'];
 const REPS=['Por definir','No lleva','Por pedir','Pedido','Armado sin repuesto','Recibido','Instalado'];
 const segReg=id=>{const r=REG['INF-SEG-'+id];return r&&!r.borrar?r:null};
 function etapasDe(a,id){const r=segReg(id);return (r?String(r.modelo||''):'')||((a.etapas||{})[id]||'')}
-function repDe(a,id){const r=segReg(id),m=(a.repuestos||{})[id]||{};return{e:(r&&r.estatus)||m.e||'Por definir',d:(r&&r.horometro)||m.d||''}}
+function repDe(a,id){const r=segReg(id),m=(a.repuestos||{})[id]||{},tt=r&&String(r.tipo||'').startsWith('SEG|')?String(r.tipo).slice(4):'';return{e:(r&&r.estatus)||m.e||'Por definir',d:(r&&r.horometro)||m.d||'',t:tt||'Por definir'}}
+function nuevos(eq){return Object.values(REG).filter(r=>r&&r.id&&r.id.startsWith('INF-NUE-'+eq+'-')&&!r.borrar&&String(r.tipo||'').startsWith('NUEVO|')).map(r=>{const p=String(r.tipo).split('|');return{id:r.id,s:p[1]||'',t:p[2]||'Por definir',d:p[3]||'',desc:r.horometro||'',e:r.modelo||'',rep:r.estatus||'Por definir',ts:r.ts}}).sort((x,y)=>x.ts-y.ts)}
 const cerrApp=id=>['OK','CORR','NA'].includes(stOf(id));
 function etFrac(a,id){const e=etapasDe(a,id);return ETAPAS.filter(x=>e.includes(x[0])).length/3}
 function sisRev(a,eq,n){const r=REG['INF-SIS-'+eq+'-'+n];return r&&!r.borrar?r.modelo==='REVISADO':!!(a.sistemas.find(s=>s.n===n)||{}).revisado}
@@ -447,12 +453,14 @@ function eqDeTarea(id){if(!AV)return null;for(const k in AV)if(AV[k].sistemas.so
 function hallazgoHTML(id){const eq=eqDeTarea(id);if(!eq)return '';const a=AV[eq],cerr=(a.reparados||[]).includes(id)||cerrApp(id),e=cerr?'DRA':etapasDe(a,id),r=repDe(a,id);
   return `<div class="fs" id="segBox" data-id="${id}" data-eq="${eq}"><h4>${CH}Seguimiento del hallazgo · ${pct(cerr?1:etFrac(a,id))}</h4>
   <div class="etp">${ETAPAS.map(([k,n])=>`<button type="button" data-et="${k}" class="${e.includes(k)?'on':''}" ${cerr?'disabled':''}>${e.includes(k)?'✓':'○'} ${n}</button>`).join('')}</div>
-  ${cerr?'<div class="help">Cerrado en la app (Corregido / Está bien / No aplica): cuenta 100%.</div>':'<div class="help">Toque cada paso cuando se cumpla: Desmontado 33%, Reparado 67%, Armado 100%.</div>'}
-  <div class="f" style="margin-top:10px"><div class="lbl">Repuesto</div><div class="selw"><select class="inp" id="segRep">${REPS.map(x=>`<option ${r.e===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
+  ${cerr?'<div class="help">Cerrado en la app (Corregido / Está bien / No aplica): cuenta 100%.</div>':'<div class="help">Toque cada paso cuando se cumpla: Desmontado / desarmado 33%, Reparado (repuesto nuevo, mantenimiento o taller externo) 67%, Armado 100%. Si no hay repuesto, toque Armado: se arma con el mismo y cuenta 100%.</div>'}
+  <div class="f" style="margin-top:10px"><div class="lbl">Tipo de reparación</div><div class="selw"><select class="inp" id="segTip">${TREP.map(x=>`<option ${r.t===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
+  <div class="f"><div class="lbl">Repuesto</div><div class="selw"><select class="inp" id="segRep">${REPS.map(x=>`<option ${r.e===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
   <div class="f"><div class="lbl">Repuestos (cuáles)</div><textarea class="inp" id="segDet" rows="2" placeholder="Ej. termostato y empaque">${esc(r.d)}</textarea></div>
   ${r.e==='Armado sin repuesto'?'<div class="help">Se armó sin repuesto: el avance ya cuenta; se cambia cuando llegue.</div>':''}</div>`}
 function bindSeg(){const b=$('#segBox');if(!b)return;const id=b.dataset.id,eq=b.dataset.eq,a=AV[eq],sid='INF-SEG-'+id;
-  const save=c=>guardaSeg(sid,eq,{modelo:etapasDe(a,id),estatus:repDe(a,id).e,horometro:repDe(a,id).d,...c});
+  const save=c=>{const r=repDe(a,id);return guardaSeg(sid,eq,{modelo:etapasDe(a,id),estatus:r.e,horometro:r.d,tipo:'SEG|'+(r.t==='Por definir'?'':r.t),...c})};
+  $('#segTip').onchange=async ev=>{await save({tipo:'SEG|'+(ev.target.value==='Por definir'?'':ev.target.value)});toast('Tipo de reparación guardado ✔')};
   b.querySelectorAll('[data-et]').forEach(x=>x.onclick=async()=>{const k=x.dataset.et;let e=etapasDe(a,id);
     if(e.includes(k)){const i=ETAPAS.findIndex(y=>y[0]===k);e=ETAPAS.slice(0,i).map(y=>y[0]).filter(c=>e.includes(c)).join('')}
     else{const i=ETAPAS.findIndex(y=>y[0]===k);e=ETAPAS.slice(0,i+1).map(y=>y[0]).join('')}
@@ -462,11 +470,17 @@ function bindSeg(){const b=$('#segBox');if(!b)return;const id=b.dataset.id,eq=b.
 function avanceEq(eq){const a=AV&&AV[eq];if(!a)return null;const rep=new Set(a.reparados||[]);
   const cerr=id=>rep.has(id)||cerrApp(id)?1:etFrac(a,id);
   const extra={};if(DATA[eq])DATA[eq].grupos.forEach(g=>g.t.forEach(t=>{if(esRuta(t)&&SEG.add.includes(t[0]))(extra[g.n]=extra[g.n]||[]).push(t[0])}));
-  const sis=a.sistemas.map(s0=>{const s={...s0,hallazgos:s0.hallazgos.filter(id=>!SEG.quit.includes(id)).concat(extra[s0.n]||[])};const n=s.hallazgos.length,c=s.hallazgos.reduce((x,id)=>x+cerr(id),0),rv=sisRev(a,eq,s.n),av=n?c/n:(rv?1:0);return{...s,revisado:rv,nh:n,c,av,ap:s.peso*av/100}});
+  const NU=nuevos(eq);
+  const sis=a.sistemas.map(s0=>{const s={...s0,hallazgos:s0.hallazgos.filter(id=>!SEG.quit.includes(id)).concat(extra[s0.n]||[])};const nu=NU.filter(x=>x.s===s0.n),base=!s0.hallazgos.length;
+    const n=s.hallazgos.length+nu.length,c=s.hallazgos.reduce((x,id)=>x+cerr(id),0)+nu.reduce((x,q)=>x+fracE(q.e),0),rv=base&&sisRev(a,eq,s.n),av=rv?(1+c)/(1+n):(n?c/n:0);
+    return{...s,base,nu:nu.length,revisado:rv,nh:n,c,av,ap:s.peso*av/100}});
   const ccm=ccmOk(a,eq),total=sis.reduce((x,s)=>x+s.ap,0)+(ccm?0.01:0);
   const ids=sis.flatMap(s=>s.hallazgos),et={sin:0,D:0,R:0,A:0},rp={};
-  ids.forEach(id=>{const f=rep.has(id)||cerrApp(id)?1:etFrac(a,id);if(f>=1)et.A++;else if(f>=0.66)et.R++;else if(f>0)et.D++;else et.sin++;const r=repDe(a,id);(rp[r.e]=rp[r.e]||[]).push(id)});
-  return{a,sis,total,ccm,et,rp,ids}}
+  const tr={},ITEMS=[];
+  const cnt=(f,e,t,item)=>{if(f>=1)et.A++;else if(f>=0.66)et.R++;else if(f>0)et.D++;else et.sin++;(rp[e]=rp[e]||[]).push(item);(tr[t]=tr[t]||[]).push(item);ITEMS.push(item)};
+  ids.forEach(id=>{const f=rep.has(id)||cerrApp(id)?1:etFrac(a,id),r=repDe(a,id);cnt(f,r.e,r.t,{id,f,d:r.d,titulo:tituloT(id)})});
+  NU.forEach(q=>cnt(fracE(q.e),q.rep,q.t,{nid:q.id,f:fracE(q.e),d:q.d,titulo:q.desc+' · '+q.s+' (nuevo)'}));
+  return{a,sis,total,ccm,et,rp,tr,ids:ITEMS,NU}}
 function viernes(a){const out=[];let d=dParse(a.inicio);d.setDate(d.getDate()+((5-d.getDay()+7)%7));const f=dParse(a.fin);while(d<=f){out.push(new Date(d));d.setDate(d.getDate()+7)}if(out.length&&out[out.length-1]<f){const x=new Date(out[out.length-1]);x.setDate(x.getDate()+7);out.push(x)}return out}
 function tituloT(id){for(const k in DATA){const x=allT(DATA[k]).find(y=>y.t[0]===id);if(x)return x.t[1]}return id}
 function avanceHTML(eq){if(!AV){loadAv();return ''}const R=avanceEq(eq);if(!R)return '';const {a,sis,total,ccm,et,rp,ids}=R,hoy=new Date(),meta=metaAt(a,hoy);
@@ -478,7 +492,8 @@ function avanceHTML(eq){if(!AV){loadAv();return ''}const R=avanceEq(eq);if(!R)re
   const proy=total>0&&trans>0?new Date(ini.getTime()+(trans/total)*DAY):null;
   const estado=hoy<ini?'Por iniciar':total>=0.999?'Terminada':total>=meta?'En tiempo':'Atrasada';
   const falt=[...sis].map(s=>({...s,f:s.peso*(1-s.av)})).filter(s=>s.f>0.05).sort((x,y)=>y.f-x.f).slice(0,4);
-  const pend=['Por pedir','Pedido','Armado sin repuesto','Recibido'].flatMap(k=>(rp[k]||[]).map(id=>({id,k,d:repDe(a,id).d})));
+  const pend=['Por pedir','Pedido','Armado sin repuesto','Recibido'].flatMap(k=>(rp[k]||[]).map(x=>({...x,k})));
+  const ext=(R.tr['Taller externo']||[]).filter(x=>x.f<1);
   const N=ids.length||1,bar=(n,c)=>`<i style="width:${n/N*100}%;background:${c}"></i>`;
   return `<div class="sh"><h3>${CH}Avance de reparación</h3><span class="big-p">${pct(total)}</span></div>
   <div class="card av"><div class="avk"><div><b>${pct(total)}</b>Real</div><div><b>${pct(meta)}</b>Meta hoy</div><div class="${total>=meta?'ok':'mal'}"><b>${total>=meta?'+':''}${((total-meta)*100).toFixed(1)}%</b>${estado}</div></div>
@@ -491,22 +506,52 @@ function avanceHTML(eq){if(!AV){loadAv();return ''}const R=avanceEq(eq);if(!R)re
    <div class="leg"><span><i style="background:#D5DADD"></i>Sin iniciar <b>${et.sin}</b></span><span><i style="background:#F7B27F"></i>Desmontado <b>${et.D}</b></span><span><i style="background:#FE6F17"></i>Reparado <b>${et.R}</b></span><span><i style="background:#172A36"></i>Armado <b>${et.A}</b></span></div></div>
   <div class="sh"><h3>${CH}Repuestos</h3></div>
   <div class="card av"><div class="rpk">${REPS.map(k=>`<div><b>${(rp[k]||[]).length}</b>${k}</div>`).join('')}</div>
-   ${pend.length?`<div class="rpl">${pend.map(p=>`<div class="rpi" data-task="${p.id}"><span class="tg">${p.k}</span><div><b>${esc(tituloT(p.id))}</b>${p.d?`<small>${esc(p.d)}</small>`:''}</div></div>`).join('')}</div>`:'<div class="help">Sin repuestos pendientes registrados.</div>'}</div>
+   ${pend.length?`<div class="rpl">${pend.map(p=>`<div class="rpi" ${p.id?`data-task="${p.id}"`:`data-nue="${p.nid}"`}><span class="tg">${p.k}</span><div><b>${esc(p.titulo)}</b>${p.d?`<small>${esc(p.d)}</small>`:''}</div></div>`).join('')}</div>`:'<div class="help">Sin repuestos pendientes registrados.</div>'}</div>
+  <div class="sh"><h3>${CH}Tipo de reparación</h3></div>
+  <div class="card av"><div class="rpk rp4">${TREP.map(k=>`<div><b>${(R.tr[k]||[]).length}</b>${k==='Por definir'?'Sin definir':k}</div>`).join('')}</div>
+   ${ext.length?`<div class="rpl"><div class="help" style="margin:0 0 4px">En taller externo (falta armar):</div>${ext.map(p=>`<div class="rpi" ${p.id?`data-task="${p.id}"`:`data-nue="${p.nid}"`}><span class="tg" style="background:var(--nv)">Taller externo</span><div><b>${esc(p.titulo)}</b><small>avance ${pct(p.f)}</small></div></div>`).join('')}</div>`:''}</div>
   ${falt.length?`<div class="sh"><h3>${CH}Dónde está el avance pendiente</h3></div><div class="card av">${falt.map(s=>`<div class="avr"><div class="n">${esc(s.n)}<small>falta ${s.f.toFixed(1)}% del total de la grúa</small></div><div class="bar"><i style="width:${(s.av*100).toFixed(0)}%"></i></div><span>${pct(s.av)}</span></div>`).join('')}</div>`:''}
   <div class="sh"><h3>${CH}Avance por sistema</h3></div>
-  <div class="card av"><div class="avs">${sis.map(s=>`<div class="avr"><div class="n">${esc(s.n)}<small>${s.nh?`${+s.c.toFixed(1)}/${s.nh} hallazgos`:'Sin hallazgos · solo revisión'} · peso ${s.peso.toFixed(1)}%</small></div>${s.nh?`<div class="bar"><i style="width:${(s.av*100).toFixed(0)}%"></i></div>`:`<button class="rvb ${s.revisado?'on':''}" data-rv="${esc(s.n)}">${s.revisado?'✓ Revisado':'Marcar revisado'}</button>`}<span>${pct(s.av)}</span></div>`).join('')}
+  <div class="card av"><div class="avs">${sis.map(s=>`<div class="avr"><div class="n">${esc(s.n)}<small>${s.base?`Sin hallazgos de informe${s.nu?` · ${s.nu} nuevo(s) ${+s.c.toFixed(1)}/${s.nu}`:''}`:`${+s.c.toFixed(1)}/${s.nh} hallazgos${s.nu?` (${s.nu} nuevo)`:''}`} · peso ${s.peso.toFixed(1)}%</small></div>${!s.base?`<div class="bar"><i style="width:${(s.av*100).toFixed(0)}%"></i></div>`:`<button class="rvb ${s.revisado?'on':''}" data-rv="${esc(s.n)}">${s.revisado?'✓ Revisado':'Marcar revisado'}</button>`}<span>${pct(s.av)}</span></div>`).join('')}
    <div class="avr"><div class="n">Inspección CCM final<small>peso 1% · cuando CCAM haga la inspección final</small></div><button class="rvb ${ccm?'on':''}" id="ccmB">${ccm?'✓ Realizada':'Marcar realizada'}</button><span>${ccm?'100%':'0%'}</span></div></div></div>
   <div class="sh"><h3>${CH}Meta vs real por viernes</h3></div>
-  <div class="card av"><div class="avw" style="margin-top:0"><div class="avw-h"><span>Viernes</span><span>Meta</span><span>Real</span></div>${vs.map(x=>`<div class="${x===prox?'pr':''}"><span>${fd(x.d)}</span><span>${pct(x.m)}</span><span class="${x.r==null?'':x.r>=x.m?'ok':'mal'}">${x.r!=null?pct(x.r):x===prox?pct(total)+' *':'—'}</span></div>`).join('')}</div>
+  <div class="card av"><div class="avw" style="margin-top:0"><div class="avw-h"><span>Viernes</span><span>Meta</span><span>Real</span></div>${vs.map(x=>`<div class="${x===prox?'pr':''}"><span>${fd(x.d)}</span><span class="${x.m===0&&x.d>=ini?'mal':''}">${pct(x.m)}</span><span class="${x.r==null?'':(x.r>0&&x.r>=x.m)?'ok':'mal'}">${x.r!=null?pct(x.r):x===prox?pct(total)+' *':'—'}</span></div>`).join('')}</div>
    <div class="help">99% repartido entre sistemas según sus hallazgos y 1% inspección CCM. * avance de hoy para el próximo viernes.</div></div>`}
-function sinHallHTML(eq){const R=AV&&avanceEq(eq);if(!R)return '';const v=cur(),op=v.open&&v.open.sinh,L=R.sis.filter(s=>!s.nh),hechos=L.filter(s=>s.revisado).length;
+function sinHallHTML(eq){const R=AV&&avanceEq(eq);if(!R)return '';return nuevosHTML(eq,R)+sinHallHTML0(eq,R)}
+function nuevosHTML(eq,R){const L=R.NU;return `<div class="card av sinh"><div class="nuh"><b>Hallazgos nuevos</b><button class="rvb on2" id="addNue">+ Agregar hallazgo</button></div>
+  <div class="help" style="margin:4px 0 0">Fallas encontradas durante la reparación. Suman dentro del peso del sistema, sin cambiar los demás.</div>
+  ${L.map(q=>`<div class="rpi" data-nue="${q.id}"><span class="tg" style="background:${fracE(q.e)>=1?'#2E7D32':'var(--or)'}">${pct(fracE(q.e))}</span><div><b>${esc(q.desc)}</b><small>${esc(q.s)} · ${esc(q.t)} · repuesto: ${esc(q.rep)}</small></div></div>`).join('')}</div>`}
+function sinHallHTML0(eq,R){const v=cur(),op=v.open&&v.open.sinh,L=R.sis.filter(s=>s.base),hechos=L.filter(s=>s.revisado).length;
   return `<div class="card av sinh"><button class="acc3" data-acc="sinh"><b>Sistemas sin hallazgos · revisión</b><em>${hechos}/${L.length} revisados${R.ccm?' · CCM ✓':''}</em><span class="ar ${op?'up':''}">▾</span></button>
-   ${op?L.map(s=>`<div class="avr"><div class="n">${esc(s.n)}<small>peso ${s.peso.toFixed(1)}% · se revisa, no se repara</small></div><button class="rvb ${s.revisado?'on':''}" data-rv="${esc(s.n)}">${s.revisado?'✓ Revisado':'Marcar revisado'}</button><span>${pct(s.av)}</span></div>`).join('')+
+   ${op?L.map(s=>`<div class="avr"><div class="n">${esc(s.n)}<small>peso ${s.peso.toFixed(1)}% · revisado cuenta como reparado${s.nu?` · ${s.nu} hallazgo(s) nuevo(s)`:''}</small></div><button class="rvb ${s.revisado?'on':''}" data-rv="${esc(s.n)}">${s.revisado?'✓ Revisado':'Marcar revisado'}</button><span>${pct(s.av)}</span></div>`).join('')+
    `<div class="avr"><div class="n">Inspección CCM final<small>peso 1%</small></div><button class="rvb ${R.ccm?'on':''}" id="ccmB">${R.ccm?'✓ Realizada':'Marcar realizada'}</button><span>${R.ccm?'100%':'0%'}</span></div>`:''}</div>`}
+function vNue(v){const eq=v.eq,a=AV&&AV[eq];if(!a){NAV=[{v:'home'}];return render()}
+  const old=v.nid?nuevos(eq).find(q=>q.id===v.nid):null;
+  if(!FORM||FORM.nid!==v.nid)FORM={nid:v.nid,s:old?old.s:'',desc:old?old.desc:'',e:old?old.e:'',t:old?old.t:'Por definir',rep:old?old.rep:'Por definir',d:old?old.d:''};const F=FORM;
+  header(old?'Hallazgo nuevo':'Agregar hallazgo',`${DATA[eq].equipo}`,true);
+  $('#main').innerHTML=`<div class="card av" style="margin-top:14px">
+   <div class="f"><div class="lbl">Sistema</div><div class="selw"><select class="inp" id="nS"><option value="">Seleccione…</option>${a.sistemas.map(s=>`<option ${F.s===s.n?'selected':''}>${esc(s.n)}</option>`).join('')}</select></div></div>
+   <div class="f"><div class="lbl">Falla encontrada</div><textarea class="inp" id="nD" rows="3" placeholder="Describa la falla">${esc(F.desc)}</textarea></div>
+   <div class="lbl" style="margin-top:6px">Seguimiento · ${pct(fracE(F.e))}</div>
+   <div class="etp">${ETAPAS.map(([k,n])=>`<button type="button" data-ne="${k}" class="${F.e.includes(k)?'on':''}">${F.e.includes(k)?'✓':'○'} ${n}</button>`).join('')}</div>
+   <div class="f" style="margin-top:10px"><div class="lbl">Tipo de reparación</div><div class="selw"><select class="inp" id="nT">${TREP.map(x=>`<option ${F.t===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
+   <div class="f"><div class="lbl">Repuesto</div><div class="selw"><select class="inp" id="nR">${REPS.map(x=>`<option ${F.rep===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
+   <div class="f"><div class="lbl">Repuestos (cuáles)</div><textarea class="inp" id="nX" rows="2">${esc(F.d)}</textarea></div>
+   ${old?'<button class="del" id="nDel">ELIMINAR ESTE HALLAZGO</button>':''}</div>`+foot();
+  const kp=()=>{F.s=$('#nS').value;F.desc=$('#nD').value.trim();F.t=$('#nT').value;F.rep=$('#nR').value;F.d=$('#nX').value.trim()};
+  $$('[data-ne]').forEach(b=>b.onclick=()=>{kp();const k=b.dataset.ne,i=ETAPAS.findIndex(y=>y[0]===k);F.e=F.e.includes(k)?ETAPAS.slice(0,i).map(y=>y[0]).join(''):ETAPAS.slice(0,i+1).map(y=>y[0]).join('');vNue(v)});
+  const fin=()=>{FORM=null;back()};
+  if($('#nDel'))$('#nDel').onclick=async()=>{if(!window.confirm('¿Eliminar este hallazgo nuevo?'))return;await guardaSeg(old.id,eq,{tipo:'BORRADO|'+old.s,modelo:''});toast('Eliminado');fin()};
+  showBar(fin,async()=>{kp();if(!F.s)return toast('Seleccione el sistema');if(!F.desc)return toast('Describa la falla');
+    const clean=x=>String(x||'').replace(/[|]/g,'/');
+    await guardaSeg(old?old.id:'INF-NUE-'+eq+'-'+Date.now(),eq,{modelo:F.e,horometro:F.desc,estatus:F.rep,tipo:['NUEVO',clean(F.s),F.t==='Por definir'?'':F.t,clean(F.d)].join('|')});
+    toast('Hallazgo guardado ✔');fin()})}
 function bindAv(eq){const a=AV&&AV[eq];if(!a)return;
   $$('[data-rv]').forEach(b=>b.onclick=async()=>{const n=b.dataset.rv,on=sisRev(a,eq,n);await guardaSeg('INF-SIS-'+eq+'-'+n,eq,{modelo:on?'':'REVISADO',horometro:n});render();toast(on?'Revisión quitada':'Sistema revisado ✔')});
   if($('#ccmB'))$('#ccmB').onclick=async()=>{const on=ccmOk(a,eq);await guardaSeg('INF-CCM-'+eq,eq,{modelo:on?'':'SI'});render();toast(on?'Inspección quitada':'Inspección CCM registrada ✔')};
-  $$('.rpi[data-task]').forEach(d=>d.onclick=()=>go({v:'task',eq,id:d.dataset.task}))}
+  $$('.rpi[data-task]').forEach(d=>d.onclick=()=>go({v:'task',eq,id:d.dataset.task}));
+  $$('[data-nue]').forEach(d=>d.onclick=()=>go({v:'nue',eq,nid:d.dataset.nue}));
+  if($('#addNue'))$('#addNue').onclick=()=>go({v:'nue',eq,nid:''})}
 const stOf=id=>{const r=REG[id];return r&&!r.borrar&&r.estado||''};
 const pct=x=>Math.round(x*1000)/10+'%';
 const allT=e=>e.grupos.flatMap(g=>g.t.map(t=>({t,g:g.n})));
@@ -543,7 +588,7 @@ addEventListener('popstate',()=>{if(closeOverlays()){history.pushState({n:NAV.le
 history.replaceState({n:1},'');history.pushState({n:1},'');
 function header(title,sub,canBack){$('#title').innerHTML=esc(title)+(sub?`<small>${esc(sub)}</small>`:'');$('#navBtn').innerHTML=canBack?IC.back:IC.menu;$('#navBtn').onclick=canBack?back:openDrawer}
 function render(){$('#bbar').classList.add('hide');let v=cur();
-  if(v.eq&&!DATA[v.eq]||v.id&&!findTask(v.id)){NAV=[{v:'home'}];FORM=null;v=cur()}({home:vHome,inf:vEquipo,task:vTask,infEdit:vInfEdit,bit:vBit})[v.v](v)}
+  if(v.eq&&!DATA[v.eq]||v.id&&!findTask(v.id)){NAV=[{v:'home'}];FORM=null;v=cur()}({home:vHome,inf:vEquipo,task:vTask,infEdit:vInfEdit,bit:vBit,nue:vNue})[v.v](v)}
 
 // ================= Inicio: flota =================
 function vHome(){header('Reparación tareas grúas','Temporada 2026-2027',false);
@@ -877,7 +922,7 @@ async function sync(manual){const url=api();
     ERR='';if(manual)toast('Sincronizado ✔');
   }catch(e){ERR=String(e.message||e);if(manual)toast('Sin conexión; se subirá después')}
   SYNCING=false;status();
-  const v=cur().v;if(v!=='task'&&v!=='infEdit'&&!(document.activeElement&&document.activeElement.id==='q'))render();
+  const v=cur().v;if(v!=='task'&&v!=='infEdit'&&v!=='nue'&&!(document.activeElement&&document.activeElement.id==='q'))render();
 }
 $('#syncBtn').onclick=()=>sync(true);
 addEventListener('online',()=>sync());
