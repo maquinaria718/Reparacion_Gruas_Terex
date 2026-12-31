@@ -323,7 +323,7 @@ html,body{overscroll-behavior-y:contain}
 .modo-b{font-size:12.5px;color:var(--mut);margin:2px 2px 10px}
 .etp button{flex:1;min-width:90px;text-align:center;padding:10px 6px;border-radius:9px;border:1.5px solid var(--ln);background:#fff;font:700 13.5px Lato,sans-serif;color:var(--mut)}.etp button.on{background:var(--nv);border-color:var(--nv);color:#fff}.etp button:disabled{opacity:.85}
 .ana{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.ana div{border:1px solid var(--ln);border-radius:10px;padding:8px 10px}.ana small{display:block;color:var(--mut);font-size:11.5px}.ana b{font-size:15px}.ana b.mal{color:#C62828}
-@media(min-width:900px){.ana{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:900px){.ana{grid-template-columns:repeat(3,1fr)}}
 .stk{display:flex;height:16px;border-radius:8px;overflow:hidden;background:#EEE}.stk i{display:block;height:100%}
 .leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
 .rpk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.rpk div{border:1px solid var(--ln);border-radius:9px;padding:6px 8px;font-size:11.5px;color:var(--mut)}.rpk b{display:block;font-size:18px;color:var(--nv)}
@@ -425,7 +425,7 @@ let AV=null,AVload=false;
 async function loadAv(){if(AVload)return;AVload=true;const had=!!AV;try{AV=await (await fetch('avance.json',{cache:'no-cache'})).json();try{localStorage.setItem('avance',JSON.stringify(AV))}catch(e){}}catch(e){try{AV=JSON.parse(localStorage.getItem('avance'))}catch(_){}}if(AV&&!had)render()}
 try{AV=JSON.parse(localStorage.getItem('avance')||'null')}catch(e){}
 setTimeout(loadAv,300);
-const fdc=t=>dParse(t).toLocaleDateString('es-GT',{day:'2-digit',month:'short'});
+const fdc=t=>dParse(t).toLocaleDateString('es-GT',{day:'2-digit',month:'2-digit',year:'numeric'});
 const iso=d=>d.toISOString().slice(0,10),dParse=t=>new Date(t+'T12:00:00');
 function metaAt(a,d){const i=dParse(a.inicio),f=dParse(a.fin);return Math.max(0,Math.min(1,(d-i)/(f-i)))}
 let SEG={add:[],quit:[]};try{SEG=JSON.parse(localStorage.getItem('miSeg'))||SEG}catch(e){}
@@ -484,7 +484,7 @@ function avanceEq(eq){const a=AV&&AV[eq];if(!a)return null;const rep=new Set(a.r
 function viernes(a){const out=[];let d=dParse(a.inicio);d.setDate(d.getDate()+((5-d.getDay()+7)%7));const f=dParse(a.fin);while(d<=f){out.push(new Date(d));d.setDate(d.getDate()+7)}if(out.length&&out[out.length-1]<f){const x=new Date(out[out.length-1]);x.setDate(x.getDate()+7);out.push(x)}return out}
 function tituloT(id){for(const k in DATA){const x=allT(DATA[k]).find(y=>y.t[0]===id);if(x)return x.t[1]}return id}
 function avanceHTML(eq){if(!AV){loadAv();return ''}const R=avanceEq(eq);if(!R)return '';const {a,sis,total,ccm,et,rp,ids}=R,hoy=new Date(),meta=metaAt(a,hoy);
-  const fd=d=>d.toLocaleDateString('es-GT',{day:'2-digit',month:'2-digit'}),ini=dParse(a.inicio),fin=dParse(a.fin),DAY=864e5;
+  const fd=d=>d.toLocaleDateString('es-GT',{day:'2-digit',month:'2-digit',year:'numeric'}),ini=dParse(a.inicio),fin=dParse(a.fin),DAY=864e5;
   const vs=viernes(a).map(d=>{const k=iso(d),re=a.reales&&a.reales[k];return{d,m:metaAt(a,d),r:re!=null?re/100:null}});
   const prox=vs.find(x=>x.d>=new Date(iso(hoy)+'T00:00:00'));
   const semRest=Math.max(0,(fin-hoy)/(7*DAY)),necesario=semRest>0?(1-total)/semRest:null;
@@ -498,9 +498,8 @@ function avanceHTML(eq){if(!AV){loadAv();return ''}const R=avanceEq(eq);if(!R)re
   return `<div class="sh"><h3>${CH}Avance de reparación</h3><span class="big-p">${pct(total)}</span></div>
   <div class="card av"><div class="avk"><div><b>${pct(total)}</b>Real</div><div><b>${pct(meta)}</b>Meta hoy</div><div class="${total>=meta?'ok':'mal'}"><b>${total>=meta?'+':''}${((total-meta)*100).toFixed(1)}%</b>${estado}</div></div>
    <div class="ana"><div><small>Plan</small><b>${fd(ini)} al ${fd(fin)}</b></div>
-    <div><small>Ritmo actual</small><b>${(ritmo*100).toFixed(1)}% / semana</b></div>
     <div><small>Necesario para cumplir</small><b>${necesario==null?'—':(necesario*100).toFixed(1)+'% / semana'}</b></div>
-    <div><small>Terminaría (a este ritmo)</small><b class="${proy&&proy>fin?'mal':''}">${hoy<ini?'Aún no inicia':proy?proy.toLocaleDateString('es-GT',{day:'2-digit',month:'short'}):'Sin avance aún'}</b></div></div></div>
+    <div><small>Semanas restantes</small><b>${hoy<ini?'Aún no inicia':semRest.toFixed(1)}</b></div></div></div>
   <div class="sh"><h3>${CH}Hallazgos por etapa</h3><span class="big-p" style="font-size:15px">${ids.length} hallazgos</span></div>
   <div class="card av"><div class="stk">${bar(et.sin,'#D5DADD')}${bar(et.D,'#F7B27F')}${bar(et.R,'#FE6F17')}${bar(et.A,'#172A36')}</div>
    <div class="leg"><span><i style="background:#D5DADD"></i>Sin iniciar <b>${et.sin}</b></span><span><i style="background:#F7B27F"></i>Desmontado <b>${et.D}</b></span><span><i style="background:#FE6F17"></i>Reparado <b>${et.R}</b></span><span><i style="background:#172A36"></i>Armado <b>${et.A}</b></span></div></div>
@@ -510,7 +509,6 @@ function avanceHTML(eq){if(!AV){loadAv();return ''}const R=avanceEq(eq);if(!R)re
   <div class="sh"><h3>${CH}Tipo de reparación</h3></div>
   <div class="card av"><div class="rpk rp4">${TREP.map(k=>`<div><b>${(R.tr[k]||[]).length}</b>${k==='Por definir'?'Sin definir':k}</div>`).join('')}</div>
    ${ext.length?`<div class="rpl"><div class="help" style="margin:0 0 4px">En taller externo (falta armar):</div>${ext.map(p=>`<div class="rpi" ${p.id?`data-task="${p.id}"`:`data-nue="${p.nid}"`}><span class="tg" style="background:var(--nv)">Taller externo</span><div><b>${esc(p.titulo)}</b><small>avance ${pct(p.f)}</small></div></div>`).join('')}</div>`:''}</div>
-  ${falt.length?`<div class="sh"><h3>${CH}Dónde está el avance pendiente</h3></div><div class="card av">${falt.map(s=>`<div class="avr"><div class="n">${esc(s.n)}<small>falta ${s.f.toFixed(1)}% del total de la grúa</small></div><div class="bar"><i style="width:${(s.av*100).toFixed(0)}%"></i></div><span>${pct(s.av)}</span></div>`).join('')}</div>`:''}
   <div class="sh"><h3>${CH}Avance por sistema</h3></div>
   <div class="card av"><div class="avs">${sis.map(s=>`<div class="avr"><div class="n">${esc(s.n)}<small>${s.base?`Sin hallazgos de informe${s.nu?` · ${s.nu} nuevo(s) ${+s.c.toFixed(1)}/${s.nu}`:''}`:`${+s.c.toFixed(1)}/${s.nh} hallazgos${s.nu?` (${s.nu} nuevo)`:''}`} · peso ${s.peso.toFixed(1)}%</small></div>${!s.base?`<div class="bar"><i style="width:${(s.av*100).toFixed(0)}%"></i></div>`:`<button class="rvb ${s.revisado?'on':''}" data-rv="${esc(s.n)}">${s.revisado?'✓ Revisado':'Marcar revisado'}</button>`}<span>${pct(s.av)}</span></div>`).join('')}
    <div class="avr"><div class="n">Inspección CCM final<small>peso 1% · cuando CCAM haga la inspección final</small></div><button class="rvb ${ccm?'on':''}" id="ccmB">${ccm?'✓ Realizada':'Marcar realizada'}</button><span>${ccm?'100%':'0%'}</span></div></div></div>
@@ -633,11 +631,12 @@ function vEquipo(v){const eq=v.eq;let e=DATA[eq];const inf=REG['INF-'+eq]||{},al
     const top=Math.max(4,Math.min(96,100-s.p*100));
     const pend=e.grupos.map((g,gi)=>({g,gi,t:g.t.filter(t=>!isDone(REG[t[0]]))})).filter(x=>x.t.length);
     const nPend=pend.reduce((a,x)=>a+x.t.length,0);
-    if(HALL())h+=avanceHTML(eq);
-    else h+=`<div class="sh"><h3>${CH}Ruta a la cima</h3><span class="big-p">${pct(s.p)}</span></div>
+    const AVH=HALL()?avanceHTML(eq):'';
+    h+=`<div class="sh"><h3>${CH}Ruta a la cima</h3><span class="big-p">${pct(s.p)}</span></div>
      <div class="card ruta"><div class="mt"><img src="img/ruta.png" alt=""><div class="fl" style="top:${top}%"><span>${pct(s.p)}</span></div></div>
       <div class="st"><div><span class="num n sm">1</span>Enfoque<b>${s.n} tareas</b></div><div><span class="num sm">2</span>Ejecución<b>${s.d+s.c.COR} trabajadas</b></div>
       <div><span class="num n sm">3</span>Seguimiento<b>${s.c.COR} por corregir</b></div><div><span class="num f sm">4</span>Logro<b style="color:var(--or)">${s.d} listas</b></div></div></div>
+     ${AVH}
      <div class="sh"><h3>${CH}Estado de tareas</h3></div>
      <div class="estado">${[['','Pendientes'],['COR','Por corregir'],['CORR','Corregidas'],['OK','Está bien'],['NA','No aplica'],['all','Todas']].map(([k,l])=>`<button class="est ${k||'P'} ${k}" data-f="${k}"><b>${s.c[k]}</b><span>${l}</span></button>`).join('')}</div>
      <div class="falta"><button class="acc" data-acc="pend"><b>${CH}TAREAS POR REPARAR (${nPend})</b><span class="ar ${v.open.pend?'up':''}">▾</span></button>
