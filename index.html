@@ -319,6 +319,8 @@ html,body{overscroll-behavior-y:contain}
 .rpt{margin-top:8px;font-size:14px}.rpt div{color:var(--mut);margin-top:2px;white-space:pre-wrap}
 .segf{display:block;width:100%;margin:2px 0 12px;padding:11px;border-radius:12px;border:1.5px solid var(--or);background:#fff;color:var(--or);font:900 14px Lato,sans-serif}.segf.on{background:var(--or);color:#fff}
 .segb{padding:10px 14px}.segbtn{width:100%;padding:11px;border-radius:10px;border:1.5px solid var(--nv);background:#fff;color:var(--nv);font:900 14px Lato,sans-serif}.segbtn.on{background:var(--nv);color:#fff}
+.modo{display:flex;gap:6px;margin:6px 0}.modo button{flex:1;padding:10px 6px;border-radius:10px;border:1.5px solid var(--nv);background:#fff;color:var(--nv);font:900 13px Lato,sans-serif}.modo button.on{background:var(--nv);color:#fff}
+.modo-b{font-size:12.5px;color:var(--mut);margin:2px 2px 10px}
 </style>
 </head>
 <body>
@@ -350,6 +352,11 @@ html,body{overscroll-behavior-y:contain}
   <button class="it inst-only" id="dInst"><span class="chev">»</span>Instalar app en este teléfono</button>
   <button class="it" id="dSync"><span class="chev">»</span>Sincronizar ahora</button>
   <div class="help" id="dSyncSt" style="padding:10px 20px;display:flex;align-items:center"></div>
+  <div class="cfg">
+    <div class="lbl">Ajustes · vista de tareas</div>
+    <div class="modo"><button id="mHall">Hallazgos</button><button id="mRuta">Ruta estándar (todas)</button></div>
+    <div class="help">Hallazgos: solo hallazgos de informes y las tareas de ruta que usted añada; el avance se calcula por sistema contra la meta. Ruta estándar: todas las tareas.</div>
+  </div>
   <div class="cfg">
     <div class="lbl">Usuario de este teléfono</div><input class="inp" id="cfgMec" list="tecList" placeholder="Nombre y apellido"><datalist id="tecList"></datalist>
     <div class="help">Este nombre queda en las revisiones que marque.</div>
@@ -409,6 +416,8 @@ const iso=d=>d.toISOString().slice(0,10),dParse=t=>new Date(t+'T12:00:00');
 function metaAt(a,d){const i=dParse(a.inicio),f=dParse(a.fin);return Math.max(0,Math.min(1,(d-i)/(f-i)))}
 let SEG={add:[],quit:[]};try{SEG=JSON.parse(localStorage.getItem('miSeg'))||SEG}catch(e){}
 const esRuta=t=>t[3]==='Ruta estándar';
+let MODO=localStorage.getItem('modo')||'hall';const HALL=()=>MODO==='hall';
+const enScope=t=>!HALL()||enSeg(t);
 function enSeg(t){if(SEG.quit.includes(t[0]))return false;if(SEG.add.includes(t[0]))return true;return !esRuta(t)}
 function togSeg(t){const id=t[0],on=enSeg(t);SEG.add=SEG.add.filter(x=>x!==id);SEG.quit=SEG.quit.filter(x=>x!==id);
   if(on&&!esRuta(t))SEG.quit.push(id);if(!on&&esRuta(t))SEG.add.push(id);try{localStorage.setItem('miSeg',JSON.stringify(SEG))}catch(e){}}
@@ -474,22 +483,24 @@ function render(){$('#bbar').classList.add('hide');let v=cur();
 
 // ================= Inicio: flota =================
 function vHome(){header('Reparación tareas grúas','Temporada 2026-2027',false);
-  const all=ORDER.flatMap(k=>allT(DATA[k])).filter(x=>enSeg(x.t)),s=stats(all);
+  const all=ORDER.flatMap(k=>allT(DATA[k])).filter(x=>enScope(x.t)),s=stats(all);
   const ORD=[...ORDER].sort((a,b)=>AV&&AV[a]&&AV[b]?AV[a].inicio.localeCompare(AV[b].inicio):0);
-  const AVS=ORD.map(k=>avanceEq(k)).filter(Boolean),hoy=new Date();
+  const AVS=HALL()?ORD.map(k=>avanceEq(k)).filter(Boolean):[],hoy=new Date();
   if(AVS.length){s.p=AVS.reduce((x,r)=>x+r.total,0)/AVS.length;s.meta=AVS.reduce((x,r)=>x+metaAt(r.a,hoy),0)/AVS.length}
   let h=`<section class="hero" style="background-image:url(img/cima.jpg)"><div class="k">Maquinaria industrial</div>
    <h2>${CH}REPARACIÓN <span class="o">MAQUINARIA</span></h2><p>Seguimiento diario de la reparación, tarea por tarea.</p></section>
    <div class="kpis"><div class="kpi"><b class="o">${pct(s.p)}</b><span>Avance general</span></div><div class="kpi"><b>${s.meta!=null?pct(s.meta):'—'}</b><span>Meta hoy</span></div>
-   <div class="kpi"><b>${s.c.COR}</b><span>Por corregir</span></div><div class="kpi"><b>${s.c['']}</b><span>Pendientes (seguimiento)</span></div></div>
+   <div class="kpi"><b>${s.c.COR}</b><span>Por corregir</span></div><div class="kpi"><b>${s.c['']}</b><span>Pendientes${HALL()?' (hallazgos)':''}</span></div></div>
+   ${HALL()?`<button class="segf" id="bPpt" style="margin-top:14px">Exportar resumen semanal (PowerPoint)</button>`:''}
    ${!puedeInst()?'':`<div class="inst"><img src="icono-rmi5-192.png" alt=""><div><b>${ANDROID&&!CHROME?'Ábrala en Chrome para instalar':'Instale la app en su teléfono'}</b><span>Una sola vez. Se actualiza sola.</span></div><button id="btnInst">${ANDROID&&!CHROME?'Chrome':'Instalar'}</button></div>`}
    <div class="sh"><h3>${CH}Equipos</h3></div>`;
-  ORD.forEach((k,i)=>{const e=DATA[k],st=stats(allT(e).filter(x=>enSeg(x.t))),inf=REG['INF-'+k]||{},AR=avanceEq(k);if(AR){st.p=AR.total;st.m=metaAt(AR.a,new Date());st.f=`${fdc(AR.a.inicio)} al ${fdc(AR.a.fin)}`}
+  ORD.forEach((k,i)=>{const e=DATA[k],st=stats(allT(e).filter(x=>enScope(x.t))),inf=REG['INF-'+k]||{},AR=HALL()&&avanceEq(k);if(AR){st.p=AR.total;st.m=metaAt(AR.a,new Date());st.f=`${fdc(AR.a.inicio)} al ${fdc(AR.a.fin)}`}
     h+=`<div class="card eq" data-eq="${k}">${inf.imagen?`<div class="thumb" style="background-image:url('${src(inf.imagen)}')"></div>`:`<div class="num ${i%2?'n':''}">${i+1}</div>`}
     <div class="tx"><div class="t1">${e.equipo}</div><div class="t2">${esc(nombreEq(e))}${st.f?` · ${st.f}`:''}</div><div class="bar"><i style="width:${pct(st.p)}"></i></div></div>
     <div class="pc"><b>${pct(st.p)}</b><small>${st.m!=null?`Meta ${pct(st.m)} · `:''}${estatusOf(inf)}</small></div></div>`});
   $('#main').innerHTML=h+foot();
   $$('.eq').forEach(d=>d.onclick=()=>go({v:'inf',eq:d.dataset.eq}));
+  if($('#bPpt'))$('#bPpt').onclick=exportPPT;
   if($('#btnInst'))$('#btnInst').onclick=()=>{if(ANDROID&&!CHROME&&!instalada())location.href=CHROME_URL;else instalar()};
 }
 
@@ -509,12 +520,12 @@ function vEquipo(v){const eq=v.eq;let e=DATA[eq];const inf=REG['INF-'+eq]||{},al
      <div class="card">${tecStats(all)}</div>
      <div class="card"><div class="step" id="bit"><span class="num nf">✓</span><div class="tx"><div class="t1">Bitácora diaria</div><div class="t2">Lo trabajado día a día, con fotos</div></div>${IC.arrow}</div></div>`;
   }else if(v.tab==='ind'){
-    const segAll=all.filter(x=>enSeg(x.t)),AVR=avanceEq(eq);s=stats(segAll);if(AVR)s.p=AVR.total;
-    e={...e,grupos:e.grupos.map(g=>({...g,t:g.t.filter(enSeg)})).filter(g=>g.t.length)};
+    if(HALL()){const segAll=all.filter(x=>enSeg(x.t)),AVR=avanceEq(eq);s=stats(segAll);if(AVR)s.p=AVR.total;
+    e={...e,grupos:e.grupos.map(g=>({...g,t:g.t.filter(enSeg)})).filter(g=>g.t.length)}}
     const top=Math.max(4,Math.min(96,100-s.p*100));
     const pend=e.grupos.map((g,gi)=>({g,gi,t:g.t.filter(t=>!isDone(REG[t[0]]))})).filter(x=>x.t.length);
     const nPend=pend.reduce((a,x)=>a+x.t.length,0);
-    h+=avanceHTML(eq);
+    if(HALL())h+=avanceHTML(eq)+`<button class="segf" id="bPpt">Exportar resumen semanal (PowerPoint)</button>`;
     h+=`<div class="sh"><h3>${CH}Ruta a la cima</h3><span class="big-p">${pct(s.p)}</span></div>
      <div class="card ruta"><div class="mt"><img src="img/ruta.png" alt=""><div class="fl" style="top:${top}%"><span>${pct(s.p)}</span></div></div>
       <div class="st"><div><span class="num n sm">1</span>Enfoque<b>${s.n} tareas</b></div><div><span class="num sm">2</span>Ejecución<b>${s.d+s.c.COR} trabajadas</b></div>
@@ -531,13 +542,14 @@ function vEquipo(v){const eq=v.eq;let e=DATA[eq];const inf=REG['INF-'+eq]||{},al
     h+=`<div class="search">${IC.search}<input type="search" id="q" placeholder="Buscar tarea, componente o técnico" value="${esc(v.q||'')}"></div>
      <div class="fsel"><label><span>Estado</span><div class="selw"><select class="inp" id="fEstado">${GROUPS.map(([k,l])=>`<option value="${k}" ${v.f===k?'selected':''}>${l}</option>`).join('')}</select></div></label>
       <label><span>Origen</span><div class="selw"><select class="inp" id="fOrigen"><option value="">Todos</option>${origenes(e).map(o=>`<option ${v.o===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div></label></div>
-     <button class="segf ${v.seg?'on':''}" id="fSeg">${v.seg?'★ Mostrando mi seguimiento · ver todas':'☆ Ver solo mi seguimiento'}</button>
+     <div class="modo-b">${HALL()?'Vista: <b>Hallazgos</b>':'Vista: <b>Ruta estándar (todas)</b>'} · se cambia en el menú › Ajustes</div>
      <div id="rows"></div>`;
   }
   $('#main').innerHTML=h+(v.tab==='tar'?'':foot());
   $$('[data-tab]').forEach(b=>b.onclick=()=>{v.tab=b.dataset.tab;render();scrollTo(0,0)});
   if(v.tab==='info'){$('#editInf').onclick=$('#editInf2').onclick=()=>go({v:'infEdit',eq});$('#bit').onclick=()=>go({v:'bit',eq})}
   if(v.tab==='ind'){
+    if($('#bPpt'))$('#bPpt').onclick=exportPPT;
     $$('[data-f]').forEach(r=>r.onclick=()=>{v.tab='tar';v.f=r.dataset.f;render();scrollTo(0,0)});
     $$('[data-acc]').forEach(b=>b.onclick=()=>{const k=b.dataset.acc;v.open[k]=!v.open[k];const y=scrollY;render();scrollTo(0,y)});
     $$('.pt').forEach(r=>r.onclick=()=>go({v:'task',eq,id:r.dataset.id}))}
@@ -545,7 +557,6 @@ function vEquipo(v){const eq=v.eq;let e=DATA[eq];const inf=REG['INF-'+eq]||{},al
     $('#q').oninput=ev=>{v.q=ev.target.value;drawRows(v,e)};
     $('#fEstado').onchange=ev=>{v.f=ev.target.value;drawRows(v,e)};
     $('#fOrigen').onchange=ev=>{v.o=ev.target.value;drawRows(v,e)};
-    $('#fSeg').onclick=()=>{v.seg=!v.seg;render()};
 }
 }
 function tecStats(all){const m={};all.forEach(x=>{const st=stOf(x.t[0]);if(!st)return;const n=REG[x.t[0]].mecanico||'Sin técnico';m[n]=(m[n]||0)+1});
@@ -554,8 +565,8 @@ function tecStats(all){const m={};all.forEach(x=>{const st=stOf(x.t[0]);if(!st)r
 const descT=d=>{const m=String(d).match(/^(.*?)\s*-\s*([A-Z]{2,}[\w-]*\d+)\s*$/);return m?`${esc(m[1])} <span class="cod">${esc(m[2])}</span>`:esc(d)};
 const origenes=e=>[...new Set(allT(e).map(x=>x.t[3]))].sort((a,b)=>a==='CCAM'?-1:b==='CCAM'?1:a.localeCompare(b));
 function drawRows(v,e){v.open=v.open||{};
-  const filt=v.f!=='all'||v.q||v.o||v.seg;
-  const vis=x=>(!v.seg||enSeg(x.t))&&(v.f==='all'||stOf(x.t[0])===v.f)&&(!v.o||x.t[3]===v.o)&&(!v.q||(x.t[1]+' '+x.t[2]+' '+x.g+' '+((REG[x.t[0]]||{}).mecanico||'')).toLowerCase().includes(v.q.toLowerCase()));
+  const filt=v.f!=='all'||v.q||v.o||HALL();
+  const vis=x=>enScope(x.t)&&(v.f==='all'||stOf(x.t[0])===v.f)&&(!v.o||x.t[3]===v.o)&&(!v.q||(x.t[1]+' '+x.t[2]+' '+x.g+' '+((REG[x.t[0]]||{}).mecanico||'')).toLowerCase().includes(v.q.toLowerCase()));
   let h='<div class="card acc-list">';let any=false;
   e.grupos.forEach((g,gi)=>{const rows=g.t.map(t=>({t,g:g.n})).filter(vis);if(filt&&!rows.length)return;any=true;
     const gs=stats(gT(g)),done=gs.p>=1,open=v.open['g'+gi]===undefined?!!filt:v.open['g'+gi];
@@ -578,7 +589,7 @@ function vTask(v){const {e,g,t}=findTask(v.id);
   header('Registrar tarea',`${e.equipo} · ${t[0]}`,true);
   const F=FORM,sel=F.estado==='CORR'?'COR':F.estado;
   let h=`<div class="info"><div class="k">${esc(g.n)}</div><h2>${descT(t[1])}</h2><div class="m"><span>${esc(t[2])}</span><span>${esc(t[3])}</span>${F.existe?`<span>${LBL[F.estado]}</span>`:''}</div></div>
-  <div class="fs segb"><button type="button" class="segbtn ${enSeg(t)?'on':''}" id="segBtn">${enSeg(t)?'★ En mi seguimiento · quitar':'☆ Añadir a mi seguimiento'}</button></div>
+  <div class="fs segb"><button type="button" class="segbtn ${enSeg(t)?'on':''}" id="segBtn">${enSeg(t)?'★ En hallazgos · quitar':'☆ Añadir a hallazgos'}</button></div>
   ${t[3]!=='Ruta estándar'?hallazgoHTML(t[0]):''}
   ${t[3]!=='Ruta estándar'?`<div class="fs"><h4>${CH}Imagen del informe · ${esc(t[3])}</h4><div id="infImgs" class="infimgs"><div class="help">Cargando imagen…</div></div></div>`:''}
   <div class="fs"><h4>${CH}Resultado</h4>
@@ -600,7 +611,7 @@ function vTask(v){const {e,g,t}=findTask(v.id);
   $('#main').innerHTML=h;
   $$('[data-st]').forEach(b=>b.onclick=()=>{keep();const k=b.dataset.st;F.estado=k==='COR'&&(F.fotoDespues||F.estado==='CORR')?'CORR':k;vTask(v)});
   bindPhotos(()=>vTask(v));
-  $('#segBtn').onclick=()=>{togSeg(t);const b=$('#segBtn'),on=enSeg(t);b.classList.toggle('on',on);b.textContent=on?'★ En mi seguimiento · quitar':'☆ Añadir a mi seguimiento'};
+  $('#segBtn').onclick=()=>{togSeg(t);const b=$('#segBtn'),on=enSeg(t);b.classList.toggle('on',on);b.textContent=on?'★ En hallazgos · quitar':'☆ Añadir a hallazgos'};
   if($('#infImgs'))mapaInf().then(m=>{const a=(m||{})[t[0]]||[];$('#infImgs').innerHTML=a.length?a.map(f=>`<img src="informes/${f}" loading="lazy" data-big="informes/${f}">`).join('')+'<div class="help">Toque la imagen para verla completa.</div>':'<div class="help">Este hallazgo no trae imagen en el informe.</div>';$$('[data-big]').forEach(i=>i.onclick=()=>verImg(i.dataset.big))});
   $$('[data-cor]').forEach(b=>b.onclick=()=>{keep();F.estado=b.dataset.cor==='1'?'CORR':'COR';vTask(v)});
   $$('[data-rev]').forEach(c=>c.onclick=()=>{keep();const k=c.dataset.rev,val=c.dataset.val;const who=(mec()||'').trim();
@@ -693,13 +704,76 @@ function openDraw(dataUrl,done){const cv=$('#cv'),ctx=cv.getContext('2d'),img=ne
   $('#dwOk').onclick=()=>{done(cv.toDataURL('image/jpeg',0.75));close()};
 }
 
+
+// ================= Resumen semanal PowerPoint =================
+async function exportPPT(){
+  if(!AV)return toast('Cargando avance, intente de nuevo');
+  try{await loadScript('vendor/pptxgen.bundle.js')}catch(e){return toast('No se pudo cargar el generador (sin internet)')}
+  const NV='172A36',OR='FE6F17',GR='2E7D32',RD='C62828',MU='6B7B86',F='Lato';
+  const hoy=new Date(),corte=new Date(hoy);corte.setHours(12,0,0,0);corte.setDate(corte.getDate()+((5-corte.getDay()+7)%7));
+  const fd=d=>d.toLocaleDateString('es-GT',{day:'2-digit',month:'2-digit',year:'numeric'}),fs=d=>d.toLocaleDateString('es-GT',{day:'2-digit',month:'short'});
+  const P=x=>Math.round(x*1000)/10;
+  const eqs=[...ORDER].sort((a,b)=>AV[a].inicio.localeCompare(AV[b].inicio)).filter(k=>AV[k]);
+  const D=eqs.map(k=>{const R=avanceEq(k),a=R.a,e=DATA[k],m=metaAt(a,corte),ini=dParse(a.inicio),fin=dParse(a.fin);
+    const est=corte<ini?'Por iniciar':R.total>=0.999?'Terminada':R.total>=m?'En tiempo':'Atrasada';
+    const vs=viernes(a).map(d=>{const key=iso(d),re=a.reales&&a.reales[key];return{d,m:metaAt(a,d),r:re!=null?re/100:(iso(d)===iso(corte)?R.total:null)}});
+    return{k,R,a,e,m,ini,fin,est,vs}});
+  const pp=new PptxGenJS();pp.layout='LAYOUT_WIDE';pp.title='Avance semanal reparación grúas Terex';
+  const head=(sl,t,sub)=>{sl.background={color:'F2F2EE'};sl.addShape(pp.ShapeType.rect,{x:0,y:0,w:13.33,h:1.05,fill:{color:NV}});
+    sl.addShape(pp.ShapeType.rect,{x:0,y:1.05,w:13.33,h:0.06,fill:{color:OR}});
+    sl.addText([{text:'» ',options:{color:OR}},{text:t}],{x:0.45,y:0.12,w:10,h:0.55,fontFace:F,fontSize:24,bold:true,color:'FFFFFF'});
+    sl.addText(sub,{x:0.45,y:0.6,w:10,h:0.35,fontFace:F,fontSize:13,color:'AEB9C0'});
+    sl.addText('Maquinaria industrial · Pantaleón',{x:8.8,y:0.35,w:4.1,h:0.4,fontFace:F,fontSize:12,color:'AEB9C0',align:'right'})};
+  const col=x=>x.est==='Atrasada'?RD:x.est==='Por iniciar'?MU:GR;
+  // Slide 1: resumen
+  let sl=pp.addSlide();head(sl,'Avance semanal de reparación · Grúas Terex',`Corte al viernes ${fd(corte)}  ·  una grúa a la vez`);
+  D.forEach((x,i)=>{const X=0.45+i*4.2;
+    sl.addShape(pp.ShapeType.roundRect,{x:X,y:1.4,w:4.0,h:2.25,fill:{color:'FFFFFF'},line:{color:'DDE2E5'},rectRadius:0.08});
+    sl.addShape(pp.ShapeType.rect,{x:X,y:1.4,w:0.09,h:2.25,fill:{color:col(x)}});
+    sl.addText(x.k,{x:X+0.25,y:1.5,w:2.4,h:0.4,fontFace:F,fontSize:18,bold:true,color:NV});
+    sl.addText(x.est,{x:X+2.3,y:1.53,w:1.55,h:0.32,fontFace:F,fontSize:11,bold:true,color:'FFFFFF',fill:{color:col(x)},align:'center'});
+    sl.addText(`${nombreEq(x.e)}\n${fs(x.ini)} al ${fs(x.fin)}`,{x:X+0.25,y:1.9,w:3.6,h:0.55,fontFace:F,fontSize:10.5,color:MU});
+    [['Real',P(x.R.total)+'%',OR],['Meta',P(x.m)+'%',NV],['Diferencia',(x.R.total>=x.m?'+':'−')+Math.abs(P(x.R.total-x.m))+'%',x.R.total>=x.m?GR:RD]].forEach(([l,v,c],j)=>{
+      sl.addText(v,{x:X+0.2+j*1.25,y:2.55,w:1.3,h:0.55,fontFace:F,fontSize:19,bold:true,color:c,margin:0});
+      sl.addText(l,{x:X+0.25+j*1.25,y:3.07,w:1.25,h:0.3,fontFace:F,fontSize:10,color:MU})})});
+  sl.addChart(pp.ChartType.bar,[{name:'Meta',labels:D.map(x=>x.k),values:D.map(x=>P(x.m))},{name:'Real',labels:D.map(x=>x.k),values:D.map(x=>P(x.R.total))}],
+    {x:0.45,y:3.9,w:7.4,h:3.35,barDir:'col',barGrouping:'clustered',chartColors:[NV,OR],valAxisMaxVal:100,valAxisMinVal:0,valAxisLabelFormatCode:'0"%"',
+     showValue:true,dataLabelFormatCode:'0.0"%"',dataLabelFontSize:10,showLegend:true,legendPos:'b',legendFontFace:F,catAxisLabelFontFace:F,valAxisLabelFontFace:F,
+     showTitle:true,title:'Meta vs real al corte',titleFontFace:F,titleFontSize:13,titleColor:NV,catAxisLabelFontSize:11,valGridLine:{color:'E5E8EA',size:0.5}});
+  const gen=D.reduce((t,x)=>t+x.R.total,0)/D.length,genM=D.reduce((t,x)=>t+x.m,0)/D.length;
+  sl.addShape(pp.ShapeType.roundRect,{x:8.1,y:3.9,w:4.8,h:3.35,fill:{color:NV},rectRadius:0.08});
+  sl.addText('AVANCE GENERAL DEL PROYECTO',{x:8.35,y:4.05,w:4.4,h:0.35,fontFace:F,fontSize:11,bold:true,color:'AEB9C0',charSpacing:2});
+  sl.addText(P(gen)+'%',{x:8.35,y:4.4,w:4.4,h:0.9,fontFace:F,fontSize:44,bold:true,color:OR});
+  sl.addText(`Meta al corte: ${P(genM)}%`,{x:8.35,y:5.3,w:4.4,h:0.35,fontFace:F,fontSize:13,color:'FFFFFF'});
+  sl.addText(D.map(x=>({text:`${x.k}: ${x.R.sis.reduce((t,s)=>t+s.c,0).toFixed(1).replace('.0','')} de ${x.R.sis.reduce((t,s)=>t+s.nh,0)} hallazgos completados${x.a.ccm?' · CCM ✓':''}`,options:{bullet:true,breakLine:true}})),
+    {x:8.35,y:5.7,w:4.4,h:1.4,fontFace:F,fontSize:11,color:'D7DEE2',valign:'top'});
+  // Slides por grúa
+  D.forEach(x=>{const s2=pp.addSlide();head(s2,`${x.k} · ${nombreEq(x.e)}`,`Plan ${fd(x.ini)} al ${fd(x.fin)}  ·  Real ${P(x.R.total)}% · Meta ${P(x.m)}% · ${x.est}`);
+    const lab=x.vs.map(v=>fs(v.d));
+    s2.addChart(pp.ChartType.line,[{name:'Meta',labels:lab,values:x.vs.map(v=>P(v.m))},{name:'Real',labels:lab,values:x.vs.map(v=>v.r==null?null:P(v.r))}],
+      {x:0.45,y:1.35,w:6.9,h:4.0,chartColors:[NV,OR],lineSize:2.5,lineDataSymbol:'circle',lineDataSymbolSize:6,valAxisMaxVal:100,valAxisMinVal:0,valAxisLabelFormatCode:'0"%"',
+       showLegend:true,legendPos:'b',legendFontFace:F,catAxisLabelFontFace:F,valAxisLabelFontFace:F,catAxisLabelFontSize:9,showTitle:true,title:'Avance semanal: meta vs real',titleFontFace:F,titleFontSize:13,titleColor:NV,valGridLine:{color:'E5E8EA',size:0.5},displayBlanksAs:'gap'});
+    const hd=o=>({text:o,options:{bold:true,color:'FFFFFF',fill:{color:NV}}});
+    const rows=[[hd('Viernes'),...x.vs.map(v=>hd(fs(v.d)))],[{text:'Meta',options:{bold:true}},...x.vs.map(v=>P(v.m)+'%')],
+      [{text:'Real',options:{bold:true}},...x.vs.map(v=>v.r==null?'—':{text:P(v.r)+'%',options:{bold:true,color:v.r>=v.m?GR:RD}})]];
+    const cw=(6.9-0.75)/x.vs.length;
+    s2.addTable(rows,{x:0.45,y:5.6,w:6.9,fontFace:F,fontSize:8,rowH:0.32,border:{type:'solid',color:'DDE2E5',pt:0.5},align:'center',valign:'middle',autoPage:false,colW:[0.75,...x.vs.map(()=>cw)],fill:{color:'FFFFFF'}});
+    const sr=[['Sistema','Peso','Avance','Aporte'].map(t=>({text:t,options:{bold:true,color:'FFFFFF',fill:{color:NV}}}))]
+      .concat(x.R.sis.map(q=>[q.n+(q.nh?` (${+q.c.toFixed(1)}/${q.nh})`:q.revisado?' (revisado)':' (revisión)'),q.peso.toFixed(1)+'%',P(q.av)+'%',(q.ap*100).toFixed(1)+'%']))
+      .concat([['Inspección CCM final','1.0%',x.a.ccm?'100%':'0%',x.a.ccm?'1.0%':'0.0%'],[{text:'TOTAL',options:{bold:true}},'100%','',{text:P(x.R.total)+'%',options:{bold:true,color:OR}}]]);
+    s2.addTable(sr,{x:7.6,y:1.35,w:5.3,fontFace:F,fontSize:9,rowH:0.27,border:{type:'solid',color:'DDE2E5',pt:0.5},colW:[2.9,0.75,0.8,0.85],fill:{color:'FFFFFF'},autoPage:false})});
+  await pp.writeFile({fileName:`Avance semanal gruas Terex ${iso(corte)}.pptx`});toast('Resumen exportado')}
+
 // ================= Menú =================
-function openDrawer(){updInst();status();$('#cfgMec').value=mec();$('#tecList').innerHTML=TECS.map(t=>`<option value="${esc(t)}">`).join('');$('#dMec').textContent=mec()||'Mecánico sin configurar';
+function pintaModo(){$('#mHall').classList.toggle('on',HALL());$('#mRuta').classList.toggle('on',!HALL())}
+function setModo(m){MODO=m;try{localStorage.setItem('modo',m)}catch(e){}pintaModo();$('#drawer').classList.remove('on');render();toast(m==='hall'?'Vista: Hallazgos':'Vista: Ruta estándar (todas)')}
+function openDrawer(){pintaModo();updInst();status();$('#cfgMec').value=mec();$('#tecList').innerHTML=TECS.map(t=>`<option value="${esc(t)}">`).join('');$('#dMec').textContent=mec()||'Mecánico sin configurar';
   $('#cfgInfo').textContent=api()?'Conectado a la hoja de Google y a Drive.':'Sin conexión configurada.';$('#drawer').classList.add('on')}
 $('#drawer').onclick=e=>{if(e.target.id==='drawer')$('#drawer').classList.remove('on')};
 $$('[data-go]').forEach(b=>b.onclick=()=>{NAV=[{v:'home'}];FORM=null;$('#drawer').classList.remove('on');render()});
 $('#cfgSave').onclick=()=>{ls('mecanico',$('#cfgMec').value.trim());$('#drawer').classList.remove('on');toast('Nombre guardado')};
 $('#dInst').onclick=()=>{$('#drawer').classList.remove('on');instalar()};
+$('#mHall').onclick=()=>setModo('hall');$('#mRuta').onclick=()=>setModo('ruta');
 $('#dSync').onclick=()=>{$('#drawer').classList.remove('on');sync(true)};
 $('#dCsv').onclick=()=>{$('#drawer').classList.remove('on');exportXLSX(ORDER)};
 $('#dExpEq').innerHTML=ORDER.map(q=>`<button class="it" data-exp="${q}"><span class="chev">»</span>Exportar check list · ${q} ${esc((DATA[q]||{}).modelo||'')}</button>`).join('');
@@ -745,7 +819,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 setInterval(()=>sync(),30000);
 
 // ================= Excel tipo check list =================
-function loadScript(u){return new Promise((res,rej)=>{if(window.ExcelJS)return res();const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function loadScript(u){return new Promise((res,rej)=>{if((u.includes('exceljs')&&window.ExcelJS)||(u.includes('pptx')&&window.PptxGenJS))return res();const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 const XCAP=31,XLW=92; // filas útiles por hoja impresa; letras por línea en la descripción
 function paginar(e){const pages=[];let pg=[],used=0;const u=t=>Math.max(1,Math.ceil(String(t[1]).length/XLW));
   const nueva=()=>{pages.push(pg);pg=[];used=0};
